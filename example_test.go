@@ -245,7 +245,7 @@ func ExampleTypedStore() {
 	ctx := context.Background()
 
 	// Store a user
-	user := User{ID: "123", Name: "Alice"}
+	user := User{ID: "123", Name: testUserName}
 	err := userStore.Set(ctx, "user:123", user)
 	if err != nil {
 		log.Fatal(err)
@@ -275,7 +275,7 @@ func ExampleWithRetry() {
 				if attempts < 3 {
 					return nil, fmt.Errorf("temporary failure %d", attempts)
 				}
-				return "success", nil
+				return successResult, nil
 			},
 		},
 		pocket.WithRetry(2, 10*time.Millisecond), // Retry up to 2 times

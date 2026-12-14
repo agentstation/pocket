@@ -5,28 +5,35 @@ import (
 	"testing"
 )
 
+const (
+	fixtureMethod  = "method"
+	fixtureMinimum = "minimum"
+	fixtureName    = "name"
+	fixtureTest    = "test"
+)
+
 func TestValidateNodeConfig(t *testing.T) {
 	t.Run("valid config", func(t *testing.T) {
 		meta := Metadata{
-			Type: "test",
+			Type: fixtureTest,
 			ConfigSchema: map[string]interface{}{
-				"type": "object",
-				"properties": map[string]interface{}{
-					"message": map[string]interface{}{
-						"type": "string",
+				fixtureType: fixtureObject,
+				fixtureProperties: map[string]interface{}{
+					fixtureMessage: map[string]interface{}{
+						fixtureType: fixtureString,
 					},
-					"count": map[string]interface{}{
-						"type":    "integer",
-						"minimum": 0,
+					fixtureCount: map[string]interface{}{
+						fixtureType:    fixtureInteger,
+						fixtureMinimum: 0,
 					},
 				},
-				"required": []string{"message"},
+				fixtureRequired: []string{fixtureMessage},
 			},
 		}
 
 		config := map[string]interface{}{
-			"message": "hello",
-			"count":   5,
+			fixtureMessage: "hello",
+			fixtureCount:   5,
 		}
 
 		err := ValidateNodeConfig(&meta, config)
@@ -37,66 +44,66 @@ func TestValidateNodeConfig(t *testing.T) {
 
 	t.Run("missing required field", func(t *testing.T) {
 		meta := Metadata{
-			Type: "test",
+			Type: fixtureTest,
 			ConfigSchema: map[string]interface{}{
-				"type": "object",
-				"properties": map[string]interface{}{
-					"message": map[string]interface{}{
-						"type": "string",
+				fixtureType: fixtureObject,
+				fixtureProperties: map[string]interface{}{
+					fixtureMessage: map[string]interface{}{
+						fixtureType: fixtureString,
 					},
 				},
-				"required": []string{"message"},
+				fixtureRequired: []string{fixtureMessage},
 			},
 		}
 
 		config := map[string]interface{}{
-			"other": "value",
+			fixtureOther: fixtureValue,
 		}
 
 		err := ValidateNodeConfig(&meta, config)
 		if err == nil {
 			t.Error("Expected validation error for missing required field")
 		}
-		if !strings.Contains(err.Error(), "message") {
+		if !strings.Contains(err.Error(), fixtureMessage) {
 			t.Errorf("Expected error to mention 'message', got: %v", err)
 		}
 	})
 
 	t.Run("invalid type", func(t *testing.T) {
 		meta := Metadata{
-			Type: "test",
+			Type: fixtureTest,
 			ConfigSchema: map[string]interface{}{
-				"type": "object",
-				"properties": map[string]interface{}{
-					"count": map[string]interface{}{
-						"type": "integer",
+				fixtureType: fixtureObject,
+				fixtureProperties: map[string]interface{}{
+					fixtureCount: map[string]interface{}{
+						fixtureType: fixtureInteger,
 					},
 				},
 			},
 		}
 
 		config := map[string]interface{}{
-			"count": "not a number",
+			fixtureCount: "not a number",
 		}
 
 		err := ValidateNodeConfig(&meta, config)
 		if err == nil {
 			t.Error("Expected validation error for invalid type")
 		}
-		if !strings.Contains(err.Error(), "count") {
+		if !strings.Contains(err.Error(), fixtureCount) {
 			t.Errorf("Expected error to mention 'count', got: %v", err)
 		}
 	})
 
 	t.Run("enum validation", func(t *testing.T) {
 		meta := Metadata{
-			Type: "test",
+			Type: fixtureTest,
 			ConfigSchema: map[string]interface{}{
-				"type": "object",
-				"properties": map[string]interface{}{
-					"method": map[string]interface{}{
-						"type": "string",
-						"enum": []interface{}{"GET", "POST", "PUT"},
+				fixtureType: fixtureObject,
+				fixtureProperties: map[string]interface{}{
+					fixtureMethod: map[string]interface{}{
+						fixtureType: fixtureString,
+						"enum":      []interface{}{"GET", fixturePOST, "PUT"},
 					},
 				},
 			},
@@ -104,7 +111,7 @@ func TestValidateNodeConfig(t *testing.T) {
 
 		// Valid enum value
 		config := map[string]interface{}{
-			"method": "POST",
+			fixtureMethod: fixturePOST,
 		}
 		err := ValidateNodeConfig(&meta, config)
 		if err != nil {
@@ -113,7 +120,7 @@ func TestValidateNodeConfig(t *testing.T) {
 
 		// Invalid enum value
 		config = map[string]interface{}{
-			"method": "DELETE",
+			fixtureMethod: "DELETE",
 		}
 		err = ValidateNodeConfig(&meta, config)
 		if err == nil {
@@ -123,12 +130,12 @@ func TestValidateNodeConfig(t *testing.T) {
 
 	t.Run("no schema", func(t *testing.T) {
 		meta := Metadata{
-			Type: "test",
+			Type: fixtureTest,
 			// No ConfigSchema
 		}
 
 		config := map[string]interface{}{
-			"any": "value",
+			"any": fixtureValue,
 		}
 
 		err := ValidateNodeConfig(&meta, config)
@@ -139,12 +146,12 @@ func TestValidateNodeConfig(t *testing.T) {
 
 	t.Run("additional properties", func(t *testing.T) {
 		meta := Metadata{
-			Type: "test",
+			Type: fixtureTest,
 			ConfigSchema: map[string]interface{}{
-				"type": "object",
-				"properties": map[string]interface{}{
-					"name": map[string]interface{}{
-						"type": "string",
+				fixtureType: fixtureObject,
+				fixtureProperties: map[string]interface{}{
+					fixtureName: map[string]interface{}{
+						fixtureType: fixtureString,
 					},
 				},
 				"additionalProperties": false,
@@ -152,8 +159,8 @@ func TestValidateNodeConfig(t *testing.T) {
 		}
 
 		config := map[string]interface{}{
-			"name":  "test",
-			"extra": "not allowed",
+			fixtureName: fixtureTest,
+			"extra":     "not allowed",
 		}
 
 		err := ValidateNodeConfig(&meta, config)
@@ -170,7 +177,7 @@ func TestEchoNodeValidation(t *testing.T) {
 
 	t.Run("valid echo config", func(t *testing.T) {
 		config := map[string]interface{}{
-			"message": "Hello, World!",
+			fixtureMessage: fixtureHelloWorld,
 		}
 
 		err := ValidateNodeConfig(&meta, config)
@@ -196,8 +203,8 @@ func TestHTTPNodeValidation(t *testing.T) {
 
 	t.Run("valid http config", func(t *testing.T) {
 		config := map[string]interface{}{
-			"url":    "https://api.example.com",
-			"method": "POST",
+			fixtureUrl:    "https://api.example.com",
+			fixtureMethod: fixturePOST,
 		}
 
 		err := ValidateNodeConfig(&meta, config)
@@ -208,8 +215,8 @@ func TestHTTPNodeValidation(t *testing.T) {
 
 	t.Run("invalid method", func(t *testing.T) {
 		config := map[string]interface{}{
-			"url":    "https://api.example.com",
-			"method": "INVALID",
+			fixtureUrl:    "https://api.example.com",
+			fixtureMethod: "INVALID",
 		}
 
 		err := ValidateNodeConfig(&meta, config)

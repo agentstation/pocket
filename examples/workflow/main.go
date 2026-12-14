@@ -13,6 +13,11 @@ import (
 	"github.com/agentstation/pocket"
 )
 
+const (
+	keyInventory = "inventory"
+	keyResult    = "result"
+)
+
 // WorkflowData represents data flowing through the workflow.
 type WorkflowData struct {
 	OrderID    string
@@ -99,20 +104,20 @@ func main() {
 
 			if valResult.Valid {
 				valResult.Data.Status = "validated"
-				return valResult, "inventory", nil
+				return valResult, keyInventory, nil
 			}
 			return valResult, "error", nil
 		},
 	})
 
 	// Create inventory checker node
-	inventoryCheck := pocket.NewNode[any, any]("inventory", pocket.Steps{
+	inventoryCheck := pocket.NewNode[any, any](keyInventory, pocket.Steps{
 		Prep: func(ctx context.Context, store pocket.StoreReader, input any) (any, error) {
 			// Load inventory data from store
 			result := input.(ValidationResult)
 
 			// Check if inventory exists
-			inventory, exists := store.Get(ctx, "inventory")
+			inventory, exists := store.Get(ctx, keyInventory)
 			if !exists {
 				// Will initialize in post step
 				inventory = map[string]int{
@@ -124,16 +129,16 @@ func main() {
 			}
 
 			return map[string]interface{}{
-				"result":    result,
-				"inventory": inventory,
-				"needsInit": !exists,
+				keyResult:    result,
+				keyInventory: inventory,
+				"needsInit":  !exists,
 			}, nil
 		},
 		Exec: func(ctx context.Context, prepData any) (any, error) {
 			// Check inventory availability
 			data := prepData.(map[string]interface{})
-			result := data["result"].(ValidationResult)
-			stock := data["inventory"].(map[string]int)
+			result := data[keyResult].(ValidationResult)
+			stock := data[keyInventory].(map[string]int)
 
 			for _, item := range result.Data.Items {
 				if available, ok := stock[item.SKU]; !ok || available < item.Quantity {
@@ -146,31 +151,31 @@ func main() {
 			result.Data.Status = "inventory_checked"
 
 			return map[string]interface{}{
-				"result":    result,
-				"inventory": data["inventory"],
-				"needsInit": data["needsInit"],
+				keyResult:    result,
+				keyInventory: data[keyInventory],
+				"needsInit":  data["needsInit"],
 			}, nil
 		},
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, prepData, result any) (any, string, error) {
 			// Extract exec result
 			execResult := result.(map[string]interface{})
-			valResult := execResult["result"].(ValidationResult)
+			valResult := execResult[keyResult].(ValidationResult)
 
 			// Initialize inventory if needed
 			if execResult["needsInit"].(bool) {
-				if err := store.Set(ctx, "inventory", execResult["inventory"]); err != nil {
+				if err := store.Set(ctx, keyInventory, execResult[keyInventory]); err != nil {
 					return nil, "", fmt.Errorf("failed to initialize inventory: %w", err)
 				}
 			}
 
 			// Reserve inventory
-			inventory, _ := store.Get(ctx, "inventory")
+			inventory, _ := store.Get(ctx, keyInventory)
 			stock := inventory.(map[string]int)
 
 			for _, item := range valResult.Data.Items {
 				stock[item.SKU] -= item.Quantity
 			}
-			if err := store.Set(ctx, "inventory", stock); err != nil {
+			if err := store.Set(ctx, keyInventory, stock); err != nil {
 				return nil, "", fmt.Errorf("failed to update inventory: %w", err)
 			}
 
@@ -195,14 +200,14 @@ func main() {
 			}
 
 			return map[string]interface{}{
-				"result": result,
-				"total":  total,
+				keyResult: result,
+				"total":   total,
 			}, nil
 		},
 		Exec: func(ctx context.Context, data any) (any, error) {
 			// Process payment
 			d := data.(map[string]interface{})
-			result := d["result"].(ValidationResult)
+			result := d[keyResult].(ValidationResult)
 			total := d["total"].(float64)
 
 			// Simulate payment processing
@@ -253,14 +258,14 @@ func main() {
 			return map[string]interface{}{
 				"needsShipInfo": !exists,
 				"shipInfoKey":   fmt.Sprintf("customer:%s:shipping", result.Data.CustomerID),
-				"result":        result,
+				keyResult:       result,
 				"shipping":      shipInfo,
 			}, nil
 		},
 		Exec: func(ctx context.Context, data any) (any, error) {
 			// Create fulfillment order
 			d := data.(map[string]interface{})
-			result := d["result"].(ValidationResult)
+			result := d[keyResult].(ValidationResult)
 
 			fmt.Printf("[Fulfillment] Order %s sent to warehouse\n", result.Data.OrderID)
 			result.Data.Status = "fulfilled"
@@ -269,14 +274,14 @@ func main() {
 			trackingNum := fmt.Sprintf("TRACK-%s-%d", result.Data.OrderID, time.Now().Unix())
 
 			return map[string]interface{}{
-				"result":   result,
+				keyResult:  result,
 				"tracking": trackingNum,
 			}, nil
 		},
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, prepData, output any) (any, string, error) {
 			// Store fulfillment info
 			out := output.(map[string]interface{})
-			result := out["result"].(ValidationResult)
+			result := out[keyResult].(ValidationResult)
 			tracking := out["tracking"].(string)
 
 			// Store shipping info if it was created
@@ -319,14 +324,14 @@ func main() {
 			}
 
 			return map[string]interface{}{
-				"result": result,
-				"prefs":  prefs,
+				keyResult: result,
+				"prefs":   prefs,
 			}, nil
 		},
 		Exec: func(ctx context.Context, data any) (any, error) {
 			// Send notifications
 			d := data.(map[string]interface{})
-			result := d["result"].(ValidationResult)
+			result := d[keyResult].(ValidationResult)
 			prefs := d["prefs"].(map[string]bool)
 
 			message := fmt.Sprintf("Order %s status: %s", result.Data.OrderID, result.Data.Status)
@@ -390,7 +395,7 @@ func main() {
 	})
 
 	// Connect workflow nodes
-	validator.Connect("inventory", inventoryCheck)
+	validator.Connect(keyInventory, inventoryCheck)
 	validator.Connect("error", errorHandler)
 	inventoryCheck.Connect("payment", payment)
 	payment.Connect("fulfillment", fulfillment)
@@ -462,7 +467,7 @@ func main() {
 	fmt.Println("=== Workflow Statistics ===")
 
 	// Show inventory status
-	if inventory, exists := store.Get(ctx, "inventory"); exists {
+	if inventory, exists := store.Get(ctx, keyInventory); exists {
 		stock := inventory.(map[string]int)
 		fmt.Println("\nCurrent Inventory:")
 		for sku, qty := range stock {
@@ -519,12 +524,12 @@ func main() {
 	// Build workflow with monitoring
 	_, err := pocket.NewBuilder(store).
 		Add(validator).
-		Add(monitor("inventory", inventoryCheck)).
+		Add(monitor(keyInventory, inventoryCheck)).
 		Add(monitor("payment", payment)).
 		Add(monitor("fulfillment", fulfillment)).
 		Add(notification).
 		Add(errorHandler).
-		Connect("validate", "inventory", "inventory-monitor").
+		Connect("validate", keyInventory, "inventory-monitor").
 		Connect("validate", "error", "error").
 		Connect("inventory-monitor", "next", "payment-monitor").
 		Connect("payment-monitor", "next", "fulfillment-monitor").

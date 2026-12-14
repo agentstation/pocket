@@ -12,6 +12,10 @@ import (
 	"github.com/agentstation/pocket/yaml"
 )
 
+const (
+	fieldVersion = "version"
+)
+
 // docsCmd represents the docs command.
 var docsCmd = &cobra.Command{
 	Use:   "docs",
@@ -99,9 +103,9 @@ func generateMarkdownDocs(nodeList []nodes.Metadata, output string) error {
 
 	// Generate TOC
 	for _, cat := range categoryNames {
-		sb.WriteString(fmt.Sprintf("- [%s Nodes](#%s-nodes)\n", strings.ToUpper(cat[:1])+cat[1:], cat))
+		_, _ = fmt.Fprintf(&sb, "- [%s Nodes](#%s-nodes)\n", strings.ToUpper(cat[:1])+cat[1:], cat)
 		for _, node := range categories[cat] {
-			sb.WriteString(fmt.Sprintf("  - [%s](#%s)\n", node.Type, node.Type))
+			_, _ = fmt.Fprintf(&sb, "  - [%s](#%s)\n", node.Type, node.Type)
 		}
 	}
 
@@ -109,14 +113,14 @@ func generateMarkdownDocs(nodeList []nodes.Metadata, output string) error {
 
 	// Generate detailed documentation for each category
 	for _, cat := range categoryNames {
-		sb.WriteString(fmt.Sprintf("## %s Nodes\n\n", strings.ToUpper(cat[:1])+cat[1:]))
+		_, _ = fmt.Fprintf(&sb, "## %s Nodes\n\n", strings.ToUpper(cat[:1])+cat[1:])
 
 		for _, node := range categories[cat] {
-			sb.WriteString(fmt.Sprintf("### %s\n\n", node.Type))
-			sb.WriteString(fmt.Sprintf("%s\n\n", node.Description))
+			_, _ = fmt.Fprintf(&sb, "### %s\n\n", node.Type)
+			_, _ = fmt.Fprintf(&sb, "%s\n\n", node.Description)
 
 			if node.Since != "" {
-				sb.WriteString(fmt.Sprintf("**Since:** %s\n\n", node.Since))
+				_, _ = fmt.Fprintf(&sb, "**Since:** %s\n\n", node.Since)
 			}
 
 			// Configuration
@@ -132,7 +136,7 @@ func generateMarkdownDocs(nodeList []nodes.Metadata, output string) error {
 					sb.WriteString("**Properties:**\n\n")
 
 					// Get sorted property names
-					var propNames []string
+					propNames := make([]string, 0, len(props))
 					for name := range props {
 						propNames = append(propNames, name)
 					}
@@ -155,24 +159,24 @@ func generateMarkdownDocs(nodeList []nodes.Metadata, output string) error {
 							}
 						}
 
-						sb.WriteString(fmt.Sprintf("- **%s**", name))
+						_, _ = fmt.Fprintf(&sb, "- **%s**", name)
 						if required {
 							sb.WriteString(" *(required)*")
 						}
-						sb.WriteString(fmt.Sprintf(": %s\n", desc))
+						_, _ = fmt.Fprintf(&sb, ": %s\n", desc)
 
 						if t, ok := prop["type"].(string); ok {
-							sb.WriteString(fmt.Sprintf("  - Type: `%s`\n", t))
+							_, _ = fmt.Fprintf(&sb, "  - Type: %#q\n", t)
 						}
 						if def, ok := prop["default"]; ok {
-							sb.WriteString(fmt.Sprintf("  - Default: `%v`\n", def))
+							_, _ = fmt.Fprintf(&sb, "  - Default: `%v`\n", def)
 						}
 						if enum, ok := prop["enum"].([]interface{}); ok {
-							values := []string{}
+							values := make([]string, 0, len(enum))
 							for _, v := range enum {
 								values = append(values, fmt.Sprintf("`%v`", v))
 							}
-							sb.WriteString(fmt.Sprintf("  - Allowed values: %s\n", strings.Join(values, ", ")))
+							_, _ = fmt.Fprintf(&sb, "  - Allowed values: %s\n", strings.Join(values, ", "))
 						}
 					}
 					sb.WriteString("\n")
@@ -201,13 +205,13 @@ func generateMarkdownDocs(nodeList []nodes.Metadata, output string) error {
 			if len(node.Examples) > 0 {
 				sb.WriteString("#### Examples\n\n")
 				for i, example := range node.Examples {
-					sb.WriteString(fmt.Sprintf("**Example %d: %s**\n\n", i+1, example.Name))
+					_, _ = fmt.Fprintf(&sb, "**Example %d: %s**\n\n", i+1, example.Name)
 					if example.Description != "" {
-						sb.WriteString(fmt.Sprintf("%s\n\n", example.Description))
+						_, _ = fmt.Fprintf(&sb, "%s\n\n", example.Description)
 					}
 
 					sb.WriteString("```yaml\n")
-					sb.WriteString(fmt.Sprintf("type: %s\n", node.Type))
+					_, _ = fmt.Fprintf(&sb, "type: %s\n", node.Type)
 					sb.WriteString("config:\n")
 
 					// Convert config to YAML-like format
@@ -273,7 +277,7 @@ func generateJSONDocs(nodeList []nodes.Metadata, output string) error {
 	doc := map[string]interface{}{
 		"title":       "Pocket Node Reference",
 		"description": "Comprehensive reference for all built-in nodes in the Pocket framework",
-		"version":     "1.0.0",
+		fieldVersion:  "1.0.0",
 		"nodes":       nodeList,
 	}
 

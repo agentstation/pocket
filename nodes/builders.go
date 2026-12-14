@@ -25,6 +25,100 @@ import (
 	"github.com/agentstation/pocket/yaml"
 )
 
+const (
+	schemaNumber = "number"
+	schemaWrite  = "write"
+)
+
+const (
+	schemaInput     = "input"
+	schemaRead      = "read"
+	schemaTimestamp = "timestamp"
+	schemaYaml      = "yaml"
+)
+
+const (
+	schemaBoolean = "boolean"
+	schemaFormat  = "format"
+	schemaJson    = "json"
+	schemaList    = "list"
+	schemaName    = "name"
+	schemaType    = "type"
+)
+
+const (
+	initialNodeVersion       = "1.0.0"
+	exampleTimestamp         = "2024-01-01T00:00:00Z"
+	defaultTimeoutText       = "30s"
+	schemaAge                = "age"
+	exampleUserName          = "Alice"
+	schemaArgs               = "args"
+	schemaArray              = "array"
+	schemaBody               = "body"
+	schemaCommand            = "command"
+	schemaComplete           = "complete"
+	schemaConditions         = "conditions"
+	schemaConfig             = "config"
+	schemaContent            = "content"
+	schemaCore               = "core"
+	schemaCount              = "count"
+	schemaData               = "data"
+	schemaDateTime           = "date-time"
+	schemaDefault            = "default"
+	schemaDelay              = "delay"
+	schemaDescription        = "description"
+	schemaDuration           = "duration"
+	schemaEcho               = "echo"
+	schemaElse               = "else"
+	schemaEmail              = "email"
+	schemaEnum               = "enum"
+	schemaErrors             = "errors"
+	schemaExists             = "exists"
+	schemaField              = "field"
+	schemaFile               = "file"
+	schemaFiles              = "files"
+	schemaGET                = "GET"
+	schemaHeaders            = "headers"
+	schemaHelloWorld         = "Hello, World!"
+	schemaHttpGet            = "http_get"
+	schemaInteger            = "integer"
+	schemaIsDir              = "isDir"
+	schemaItems              = "items"
+	schemaKey                = "key"
+	schemaMerge              = "merge"
+	schemaMessage            = "message"
+	schemaMethod             = "method"
+	schemaMinimum            = "minimum"
+	schemaMode               = "mode"
+	schemaModified           = "modified"
+	schemaNode               = "node"
+	schemaObject             = "object"
+	schemaOneOf              = "oneOf"
+	schemaOperation          = "operation"
+	schemaOriginal           = "original"
+	schemaPath               = "path"
+	schemaProcessingComplete = "Processing complete"
+	schemaProperties         = "properties"
+	schemaRequired           = "required"
+	schemaSchema             = "schema"
+	schemaScore              = "score"
+	schemaScript             = "script"
+	schemaSize               = "size"
+	schemaStatus             = "status"
+	schemaString             = "string"
+	schemaTask               = "task"
+	schemaTasks              = "tasks"
+	schemaTemplate           = "template"
+	schemaThen               = "then"
+	schemaTimeout            = "timeout"
+	schemaTransform          = "transform"
+	schemaTransformed        = "transformed"
+	schemaUrl                = "url"
+	schemaUser               = "user"
+	schemaValid              = "valid"
+	schemaValue              = "value"
+)
+
 // EchoNodeBuilder builds echo nodes.
 type EchoNodeBuilder struct {
 	Verbose bool
@@ -33,25 +127,25 @@ type EchoNodeBuilder struct {
 // Metadata returns the node metadata.
 func (b *EchoNodeBuilder) Metadata() Metadata {
 	return Metadata{
-		Type:        "echo",
-		Category:    "core",
+		Type:        schemaEcho,
+		Category:    schemaCore,
 		Description: "Outputs a message and passes through input",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"message": map[string]interface{}{
-					"type":        "string",
-					"description": "Message to output",
-					"default":     "Hello from echo node",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaMessage: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Message to output",
+					schemaDefault:     "Hello from echo node",
 				},
 			},
 		},
 		OutputSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"message": map[string]interface{}{"type": "string"},
-				"input":   map[string]interface{}{"type": []string{"null", "object", "string", "number", "boolean", "array"}},
-				"node":    map[string]interface{}{"type": "string"},
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaMessage: map[string]interface{}{schemaType: schemaString},
+				schemaInput:   map[string]interface{}{schemaType: []string{"null", schemaObject, schemaString, schemaNumber, schemaBoolean, schemaArray}},
+				schemaNode:    map[string]interface{}{schemaType: schemaString},
 			},
 		},
 		Examples: []Example{
@@ -59,36 +153,36 @@ func (b *EchoNodeBuilder) Metadata() Metadata {
 				Name:        "Simple echo",
 				Description: "Output a message",
 				Config: map[string]interface{}{
-					"message": "Hello, World!",
+					schemaMessage: schemaHelloWorld,
 				},
 				Output: map[string]interface{}{
-					"message": "Hello, World!",
-					"input":   nil,
-					"node":    "echo1",
+					schemaMessage: schemaHelloWorld,
+					schemaInput:   nil,
+					schemaNode:    "echo1",
 				},
 			},
 			{
 				Name:        "Echo with input",
 				Description: "Echo message with input passthrough",
 				Config: map[string]interface{}{
-					"message": "Processing complete",
+					schemaMessage: schemaProcessingComplete,
 				},
-				Input: map[string]interface{}{"data": "test"},
+				Input: map[string]interface{}{schemaData: "test"},
 				Output: map[string]interface{}{
-					"message": "Processing complete",
-					"input":   map[string]interface{}{"data": "test"},
-					"node":    "echo2",
+					schemaMessage: schemaProcessingComplete,
+					schemaInput:   map[string]interface{}{schemaData: "test"},
+					schemaNode:    "echo2",
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
 // Build creates an echo node from a definition.
 func (b *EchoNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 	message := "Hello from echo node"
-	if msgInterface, ok := def.Config["message"]; ok {
+	if msgInterface, ok := def.Config[schemaMessage]; ok {
 		if msg, ok := msgInterface.(string); ok {
 			message = msg
 		}
@@ -100,9 +194,9 @@ func (b *EchoNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 				log.Printf("[%s] Echo: %s", def.Name, message)
 			}
 			return map[string]interface{}{
-				"message": message,
-				"input":   input,
-				"node":    def.Name,
+				schemaMessage: message,
+				schemaInput:   input,
+				schemaNode:    def.Name,
 			}, nil
 		},
 	}), nil
@@ -116,17 +210,17 @@ type DelayNodeBuilder struct {
 // Metadata returns the node metadata.
 func (b *DelayNodeBuilder) Metadata() Metadata {
 	return Metadata{
-		Type:        "delay",
-		Category:    "core",
+		Type:        schemaDelay,
+		Category:    schemaCore,
 		Description: "Delays execution for a specified duration",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"duration": map[string]interface{}{
-					"type":        "string",
-					"description": "Duration to delay (e.g., '1s', '500ms')",
-					"default":     "1s",
-					"pattern":     "^[0-9]+[a-z]+$",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaDuration: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Duration to delay (e.g., '1s', '500ms')",
+					schemaDefault:     "1s",
+					"pattern":         "^[0-9]+[a-z]+$",
 				},
 			},
 		},
@@ -135,25 +229,25 @@ func (b *DelayNodeBuilder) Metadata() Metadata {
 				Name:        "Simple delay",
 				Description: "Delay for 1 second",
 				Config: map[string]interface{}{
-					"duration": "1s",
+					schemaDuration: "1s",
 				},
 			},
 			{
 				Name:        "Short delay",
 				Description: "Delay for 500 milliseconds",
 				Config: map[string]interface{}{
-					"duration": "500ms",
+					schemaDuration: "500ms",
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
 // Build creates a delay node from a definition.
 func (b *DelayNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 	duration := 1 * time.Second
-	if durInterface, ok := def.Config["duration"]; ok {
+	if durInterface, ok := def.Config[schemaDuration]; ok {
 		if durStr, ok := durInterface.(string); ok {
 			if d, err := time.ParseDuration(durStr); err == nil {
 				duration = d
@@ -185,15 +279,15 @@ type RouterNodeBuilder struct {
 func (b *RouterNodeBuilder) Metadata() Metadata {
 	return Metadata{
 		Type:        "router",
-		Category:    "core",
+		Category:    schemaCore,
 		Description: "Routes to a specific node based on configuration",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
 				"route": map[string]interface{}{
-					"type":        "string",
-					"description": "The route/action to take",
-					"default":     "default",
+					schemaType:        schemaString,
+					schemaDescription: "The route/action to take",
+					schemaDefault:     schemaDefault,
 				},
 			},
 		},
@@ -211,13 +305,13 @@ func (b *RouterNodeBuilder) Metadata() Metadata {
 				Config:      map[string]interface{}{},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
 // Build creates a router node from a definition.
 func (b *RouterNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
-	route := "default"
+	route := schemaDefault
 	if routeInterface, ok := def.Config["route"]; ok {
 		if r, ok := routeInterface.(string); ok {
 			route = r
@@ -242,22 +336,22 @@ type TransformNodeBuilder struct {
 // Metadata returns the node metadata.
 func (b *TransformNodeBuilder) Metadata() Metadata {
 	return Metadata{
-		Type:        "transform",
-		Category:    "data",
+		Type:        schemaTransform,
+		Category:    schemaData,
 		Description: "Transforms input data",
 		ConfigSchema: map[string]interface{}{
-			"type":       "object",
-			"properties": map[string]interface{}{
+			schemaType:       schemaObject,
+			schemaProperties: map[string]interface{}{
 				// TODO: Add expression support
 			},
 		},
 		OutputSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"transformed": map[string]interface{}{"type": "boolean"},
-				"original":    map[string]interface{}{"type": []string{"null", "object", "string", "number", "boolean", "array"}},
-				"timestamp":   map[string]interface{}{"type": "string", "format": "date-time"},
-				"node":        map[string]interface{}{"type": "string"},
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaTransformed: map[string]interface{}{schemaType: schemaBoolean},
+				schemaOriginal:    map[string]interface{}{schemaType: []string{"null", schemaObject, schemaString, schemaNumber, schemaBoolean, schemaArray}},
+				schemaTimestamp:   map[string]interface{}{schemaType: schemaString, schemaFormat: schemaDateTime},
+				schemaNode:        map[string]interface{}{schemaType: schemaString},
 			},
 		},
 		Examples: []Example{
@@ -265,16 +359,16 @@ func (b *TransformNodeBuilder) Metadata() Metadata {
 				Name:        "Simple transform",
 				Description: "Wrap input with metadata",
 				Config:      map[string]interface{}{},
-				Input:       map[string]interface{}{"value": 42},
+				Input:       map[string]interface{}{schemaValue: 42},
 				Output: map[string]interface{}{
-					"transformed": true,
-					"original":    map[string]interface{}{"value": 42},
-					"timestamp":   "2024-01-01T00:00:00Z",
-					"node":        "transform1",
+					schemaTransformed: true,
+					schemaOriginal:    map[string]interface{}{schemaValue: 42},
+					schemaTimestamp:   exampleTimestamp,
+					schemaNode:        "transform1",
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
@@ -288,17 +382,17 @@ func (b *TransformNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, err
 
 			// Simple transformation: wrap input in a result
 			result := map[string]interface{}{
-				"transformed": true,
-				"original":    input,
-				"timestamp":   time.Now().Format(time.RFC3339),
-				"node":        def.Name,
+				schemaTransformed: true,
+				schemaOriginal:    input,
+				schemaTimestamp:   time.Now().Format(time.RFC3339),
+				schemaNode:        def.Name,
 			}
 
 			// For testing conditional, add a score if the node name suggests it
-			if strings.Contains(def.Name, "score") {
+			if strings.Contains(def.Name, schemaScore) {
 				// Generate a random score
 				score := rand.Float64() // #nosec G404 - This is for example data generation, not security
-				result["score"] = score
+				result[schemaScore] = score
 				if b.Verbose {
 					log.Printf("[%s] Generated score: %.2f", def.Name, score)
 				}
@@ -318,59 +412,59 @@ type ConditionalNodeBuilder struct {
 func (b *ConditionalNodeBuilder) Metadata() Metadata {
 	return Metadata{
 		Type:        "conditional",
-		Category:    "core",
+		Category:    schemaCore,
 		Description: "Routes to different nodes based on conditions",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"conditions": map[string]interface{}{
-					"type": "array",
-					"items": map[string]interface{}{
-						"type": "object",
-						"properties": map[string]interface{}{
-							"if":   map[string]interface{}{"type": "string"},
-							"then": map[string]interface{}{"type": "string"},
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaConditions: map[string]interface{}{
+					schemaType: schemaArray,
+					schemaItems: map[string]interface{}{
+						schemaType: schemaObject,
+						schemaProperties: map[string]interface{}{
+							"if":       map[string]interface{}{schemaType: schemaString},
+							schemaThen: map[string]interface{}{schemaType: schemaString},
 						},
-						"required": []string{"if", "then"},
+						schemaRequired: []string{"if", schemaThen},
 					},
 				},
-				"else": map[string]interface{}{
-					"type":        "string",
-					"description": "Default route if no conditions match",
+				schemaElse: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Default route if no conditions match",
 				},
 			},
-			"required": []string{"conditions"},
+			schemaRequired: []string{schemaConditions},
 		},
 		Examples: []Example{
 			{
 				Name: "Route by score",
 				Config: map[string]interface{}{
-					"conditions": []map[string]interface{}{
-						{"if": "{{gt .score 0.8}}", "then": "high"},
-						{"if": "{{gt .score 0.5}}", "then": "medium"},
+					schemaConditions: []map[string]interface{}{
+						{"if": "{{gt .score 0.8}}", schemaThen: "high"},
+						{"if": "{{gt .score 0.5}}", schemaThen: "medium"},
 					},
-					"else": "low",
+					schemaElse: "low",
 				},
 			},
 			{
 				Name: "Route by type",
 				Config: map[string]interface{}{
-					"conditions": []map[string]interface{}{
-						{"if": "{{eq .type \"error\"}}", "then": "error-handler"},
-						{"if": "{{eq .type \"warning\"}}", "then": "warning-handler"},
+					schemaConditions: []map[string]interface{}{
+						{"if": "{{eq .type \"error\"}}", schemaThen: "error-handler"},
+						{"if": "{{eq .type \"warning\"}}", schemaThen: "warning-handler"},
 					},
-					"else": "success",
+					schemaElse: "success",
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
 // Build creates a conditional node from a definition.
 func (b *ConditionalNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 	// Extract conditions
-	conditionsRaw, ok := def.Config["conditions"].([]interface{})
+	conditionsRaw, ok := def.Config[schemaConditions].([]interface{})
 	if !ok {
 		return nil, fmt.Errorf("conditions must be an array")
 	}
@@ -392,7 +486,7 @@ func (b *ConditionalNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, e
 			return nil, fmt.Errorf("condition %d missing 'if'", i)
 		}
 
-		thenRoute, ok := cond["then"].(string)
+		thenRoute, ok := cond[schemaThen].(string)
 		if !ok {
 			return nil, fmt.Errorf("condition %d missing 'then'", i)
 		}
@@ -408,7 +502,7 @@ func (b *ConditionalNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, e
 		})
 	}
 
-	defaultRoute, _ := def.Config["else"].(string)
+	defaultRoute, _ := def.Config[schemaElse].(string)
 
 	return pocket.NewNode[any, any](def.Name, pocket.Steps{
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, prep, exec any) (any, string, error) {
@@ -449,30 +543,30 @@ type TemplateNodeBuilder struct {
 // Metadata returns the node metadata.
 func (b *TemplateNodeBuilder) Metadata() Metadata {
 	return Metadata{
-		Type:        "template",
-		Category:    "data",
+		Type:        schemaTemplate,
+		Category:    schemaData,
 		Description: "Renders Go templates with input data",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"template": map[string]interface{}{
-					"type":        "string",
-					"description": "Go template string to render",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaTemplate: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Go template string to render",
 				},
-				"file": map[string]interface{}{
-					"type":        "string",
-					"description": "Path to template file (alternative to inline template)",
+				schemaFile: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Path to template file (alternative to inline template)",
 				},
 				"output_format": map[string]interface{}{
-					"type":        "string",
-					"enum":        []string{"string", "json", "yaml"},
-					"default":     "string",
-					"description": "Output format for the rendered template",
+					schemaType:        schemaString,
+					schemaEnum:        []string{schemaString, schemaJson, schemaYaml},
+					schemaDefault:     schemaString,
+					schemaDescription: "Output format for the rendered template",
 				},
 			},
-			"oneOf": []map[string]interface{}{
-				{"required": []string{"template"}},
-				{"required": []string{"file"}},
+			schemaOneOf: []map[string]interface{}{
+				{schemaRequired: []string{schemaTemplate}},
+				{schemaRequired: []string{schemaFile}},
 			},
 		},
 		Examples: []Example{
@@ -480,11 +574,11 @@ func (b *TemplateNodeBuilder) Metadata() Metadata {
 				Name:        "Simple greeting",
 				Description: "Render a greeting message",
 				Config: map[string]interface{}{
-					"template": "Hello, {{.name}}! Your score is {{.score}}.",
+					schemaTemplate: "Hello, {{.name}}! Your score is {{.score}}.",
 				},
 				Input: map[string]interface{}{
-					"name":  "Alice",
-					"score": 95,
+					schemaName:  exampleUserName,
+					schemaScore: 95,
 				},
 				Output: "Hello, Alice! Your score is 95.",
 			},
@@ -492,28 +586,28 @@ func (b *TemplateNodeBuilder) Metadata() Metadata {
 				Name:        "JSON output",
 				Description: "Render template and output as JSON",
 				Config: map[string]interface{}{
-					"template":      `{"message": "Welcome {{.user}}", "timestamp": "{{.time}}"}`,
-					"output_format": "json",
+					schemaTemplate:  `{"message": "Welcome {{.user}}", "timestamp": "{{.time}}"}`,
+					"output_format": schemaJson,
 				},
 				Input: map[string]interface{}{
-					"user": "Bob",
-					"time": "2024-01-01T00:00:00Z",
+					schemaUser: "Bob",
+					"time":     exampleTimestamp,
 				},
 				Output: map[string]interface{}{
-					"message":   "Welcome Bob",
-					"timestamp": "2024-01-01T00:00:00Z",
+					schemaMessage:   "Welcome Bob",
+					schemaTimestamp: exampleTimestamp,
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
 // Build creates a template node from a definition.
 func (b *TemplateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 	// Get template configuration
-	templateStr, hasTemplate := def.Config["template"].(string)
-	templateFile, hasFile := def.Config["file"].(string)
+	templateStr, hasTemplate := def.Config[schemaTemplate].(string)
+	templateFile, hasFile := def.Config[schemaFile].(string)
 
 	if !hasTemplate && !hasFile {
 		return nil, fmt.Errorf("either 'template' or 'file' must be specified")
@@ -521,7 +615,7 @@ func (b *TemplateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, erro
 
 	outputFormat, _ := def.Config["output_format"].(string)
 	if outputFormat == "" {
-		outputFormat = "string"
+		outputFormat = schemaString
 	}
 
 	// Parse template at build time for validation
@@ -573,19 +667,19 @@ func (b *TemplateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, erro
 
 			// Format output based on output_format
 			switch outputFormat {
-			case "json":
+			case schemaJson:
 				var jsonData interface{}
 				if err := json.Unmarshal([]byte(result), &jsonData); err != nil {
 					return nil, fmt.Errorf("failed to parse JSON output: %w", err)
 				}
 				return jsonData, nil
 
-			case "yaml":
+			case schemaYaml:
 				// For YAML, we'll keep it as string since we don't have a YAML parser imported
 				// in the nodes package. The downstream can parse it if needed.
 				return map[string]interface{}{
-					"yaml":   result,
-					"format": "yaml",
+					schemaYaml:   result,
+					schemaFormat: schemaYaml,
 				}, nil
 
 			default: // "string"
@@ -607,75 +701,75 @@ func (b *HTTPNodeBuilder) Metadata() Metadata {
 		Category:    "io",
 		Description: "Makes HTTP requests with retry and timeout support",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"url": map[string]interface{}{
-					"type":        "string",
-					"description": "URL to request (supports templating)",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaUrl: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "URL to request (supports templating)",
 				},
-				"method": map[string]interface{}{
-					"type":    "string",
-					"enum":    []string{"GET", "POST", "PUT", "DELETE", "PATCH"},
-					"default": "GET",
+				schemaMethod: map[string]interface{}{
+					schemaType:    schemaString,
+					schemaEnum:    []string{schemaGET, "POST", "PUT", "DELETE", "PATCH"},
+					schemaDefault: schemaGET,
 				},
-				"headers": map[string]interface{}{
-					"type":        "object",
-					"description": "HTTP headers",
+				schemaHeaders: map[string]interface{}{
+					schemaType:        schemaObject,
+					schemaDescription: "HTTP headers",
 				},
-				"body": map[string]interface{}{
-					"type":        []string{"string", "object"},
-					"description": "Request body (for POST/PUT/PATCH)",
+				schemaBody: map[string]interface{}{
+					schemaType:        []string{schemaString, schemaObject},
+					schemaDescription: "Request body (for POST/PUT/PATCH)",
 				},
-				"timeout": map[string]interface{}{
-					"type":        "string",
-					"default":     "30s",
-					"description": "Request timeout",
+				schemaTimeout: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDefault:     defaultTimeoutText,
+					schemaDescription: "Request timeout",
 				},
 				"retry": map[string]interface{}{
-					"type": "object",
-					"properties": map[string]interface{}{
-						"max_attempts": map[string]interface{}{"type": "integer", "default": 3},
-						"delay":        map[string]interface{}{"type": "string", "default": "1s"},
+					schemaType: schemaObject,
+					schemaProperties: map[string]interface{}{
+						"max_attempts": map[string]interface{}{schemaType: schemaInteger, schemaDefault: 3},
+						schemaDelay:    map[string]interface{}{schemaType: schemaString, schemaDefault: "1s"},
 					},
 				},
 			},
-			"required": []string{"url"},
+			schemaRequired: []string{schemaUrl},
 		},
 		OutputSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"status":  map[string]interface{}{"type": "integer"},
-				"headers": map[string]interface{}{"type": "object"},
-				"body":    map[string]interface{}{"type": []string{"object", "string"}},
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaStatus:  map[string]interface{}{schemaType: schemaInteger},
+				schemaHeaders: map[string]interface{}{schemaType: schemaObject},
+				schemaBody:    map[string]interface{}{schemaType: []string{schemaObject, schemaString}},
 			},
 		},
 		Examples: []Example{
 			{
 				Name: "GET request",
 				Config: map[string]interface{}{
-					"url":    "https://api.example.com/data",
-					"method": "GET",
+					schemaUrl:    "https://api.example.com/data",
+					schemaMethod: schemaGET,
 				},
 			},
 			{
 				Name: "POST with retry",
 				Config: map[string]interface{}{
-					"url":    "https://api.example.com/submit",
-					"method": "POST",
-					"headers": map[string]interface{}{
+					schemaUrl:    "https://api.example.com/submit",
+					schemaMethod: "POST",
+					schemaHeaders: map[string]interface{}{
 						"Content-Type": "application/json",
 					},
-					"body": map[string]interface{}{
-						"key": "value",
+					schemaBody: map[string]interface{}{
+						schemaKey: schemaValue,
 					},
 					"retry": map[string]interface{}{
 						"max_attempts": 5,
-						"delay":        "2s",
+						schemaDelay:    "2s",
 					},
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
@@ -683,26 +777,26 @@ func (b *HTTPNodeBuilder) Metadata() Metadata {
 //
 //nolint:gocyclo // Configuration parsing requires handling many options
 func (b *HTTPNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
-	url, _ := def.Config["url"].(string)
+	url, _ := def.Config[schemaUrl].(string)
 	if url == "" {
 		return nil, fmt.Errorf("url is required")
 	}
 
-	method, _ := def.Config["method"].(string)
+	method, _ := def.Config[schemaMethod].(string)
 	if method == "" {
-		method = "GET"
+		method = schemaGET
 	}
 
 	headers := make(map[string]string)
-	if h, ok := def.Config["headers"].(map[string]interface{}); ok {
+	if h, ok := def.Config[schemaHeaders].(map[string]interface{}); ok {
 		for k, v := range h {
 			headers[k] = fmt.Sprint(v)
 		}
 	}
 
-	body := def.Config["body"]
+	body := def.Config[schemaBody]
 
-	timeoutStr, _ := def.Config["timeout"].(string)
+	timeoutStr, _ := def.Config[schemaTimeout].(string)
 	timeout, _ := time.ParseDuration(timeoutStr)
 	if timeout == 0 {
 		timeout = 30 * time.Second
@@ -715,7 +809,7 @@ func (b *HTTPNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 		if ma, ok := retry["max_attempts"].(int); ok {
 			maxAttempts = ma
 		}
-		if d, ok := retry["delay"].(string); ok {
+		if d, ok := retry[schemaDelay].(string); ok {
 			if pd, err := time.ParseDuration(d); err == nil {
 				retryDelay = pd
 			}
@@ -727,7 +821,7 @@ func (b *HTTPNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 			// Support URL templating with input data
 			finalURL := url
 			if strings.Contains(url, "{{") {
-				tmpl, err := template.New("url").Parse(url)
+				tmpl, err := template.New(schemaUrl).Parse(url)
 				if err != nil {
 					return nil, fmt.Errorf("invalid URL template: %w", err)
 				}
@@ -753,7 +847,7 @@ func (b *HTTPNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 
 				// Prepare request body
 				var bodyReader io.Reader
-				if body != nil && method != "GET" && method != "DELETE" {
+				if body != nil && method != schemaGET && method != "DELETE" {
 					switch v := body.(type) {
 					case string:
 						bodyReader = strings.NewReader(v)
@@ -807,9 +901,9 @@ func (b *HTTPNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 				}
 
 				result := map[string]interface{}{
-					"status":  resp.StatusCode,
-					"headers": resp.Header,
-					"body":    bodyData,
+					schemaStatus:  resp.StatusCode,
+					schemaHeaders: resp.Header,
+					schemaBody:    bodyData,
 				}
 
 				if b.Verbose {
@@ -839,60 +933,60 @@ type JSONPathNodeBuilder struct {
 func (b *JSONPathNodeBuilder) Metadata() Metadata {
 	return Metadata{
 		Type:        "jsonpath",
-		Category:    "data",
+		Category:    schemaData,
 		Description: "Extracts data from JSON using JSONPath expressions",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"path": map[string]interface{}{
-					"type":        "string",
-					"description": "JSONPath expression to extract data",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaPath: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "JSONPath expression to extract data",
 				},
 				"multiple": map[string]interface{}{
-					"type":        "boolean",
-					"default":     false,
-					"description": "Return all matches as array (true) or first match only (false)",
+					schemaType:        schemaBoolean,
+					schemaDefault:     false,
+					schemaDescription: "Return all matches as array (true) or first match only (false)",
 				},
-				"default": map[string]interface{}{
-					"description": "Default value if path not found",
+				schemaDefault: map[string]interface{}{
+					schemaDescription: "Default value if path not found",
 				},
 				"unwrap": map[string]interface{}{
-					"type":        "boolean",
-					"default":     true,
-					"description": "Unwrap single-element arrays",
+					schemaType:        schemaBoolean,
+					schemaDefault:     true,
+					schemaDescription: "Unwrap single-element arrays",
 				},
 			},
-			"required": []string{"path"},
+			schemaRequired: []string{schemaPath},
 		},
 		OutputSchema: map[string]interface{}{
-			"description": "Extracted value(s) from the JSONPath query",
+			schemaDescription: "Extracted value(s) from the JSONPath query",
 		},
 		Examples: []Example{
 			{
 				Name:        "Extract user name",
 				Description: "Get user name from nested object",
 				Config: map[string]interface{}{
-					"path": "$.user.name",
+					schemaPath: "$.user.name",
 				},
 				Input: map[string]interface{}{
-					"user": map[string]interface{}{
-						"name": "Alice",
-						"age":  30,
+					schemaUser: map[string]interface{}{
+						schemaName: exampleUserName,
+						schemaAge:  30,
 					},
 				},
-				Output: "Alice",
+				Output: exampleUserName,
 			},
 			{
 				Name:        "Extract all prices",
 				Description: "Get all prices from array of items",
 				Config: map[string]interface{}{
-					"path":     "$.items[*].price",
+					schemaPath: "$.items[*].price",
 					"multiple": true,
 				},
 				Input: map[string]interface{}{
-					"items": []interface{}{
-						map[string]interface{}{"name": "Book", "price": 10.99},
-						map[string]interface{}{"name": "Pen", "price": 2.50},
+					schemaItems: []interface{}{
+						map[string]interface{}{schemaName: "Book", "price": 10.99},
+						map[string]interface{}{schemaName: "Pen", "price": 2.50},
 					},
 				},
 				Output: []interface{}{10.99, 2.50},
@@ -901,20 +995,20 @@ func (b *JSONPathNodeBuilder) Metadata() Metadata {
 				Name:        "Extract with default",
 				Description: "Use default value when path not found",
 				Config: map[string]interface{}{
-					"path":    "$.missing.field",
-					"default": "Not found",
+					schemaPath:    "$.missing.field",
+					schemaDefault: "Not found",
 				},
-				Input:  map[string]interface{}{"other": "data"},
+				Input:  map[string]interface{}{"other": schemaData},
 				Output: "Not found",
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
 // Build creates a JSONPath node from a definition.
 func (b *JSONPathNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
-	pathStr, ok := def.Config["path"].(string)
+	pathStr, ok := def.Config[schemaPath].(string)
 	if !ok || pathStr == "" {
 		return nil, fmt.Errorf("path is required")
 	}
@@ -926,7 +1020,7 @@ func (b *JSONPathNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, erro
 	}
 
 	multiple, _ := def.Config["multiple"].(bool)
-	defaultValue := def.Config["default"]
+	defaultValue := def.Config[schemaDefault]
 	unwrap := true
 	if u, ok := def.Config["unwrap"].(bool); ok {
 		unwrap = u
@@ -985,47 +1079,47 @@ type ValidateNodeBuilder struct {
 func (b *ValidateNodeBuilder) Metadata() Metadata {
 	return Metadata{
 		Type:        "validate",
-		Category:    "data",
+		Category:    schemaData,
 		Description: "Validates data against JSON Schema",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"schema": map[string]interface{}{
-					"type":        "object",
-					"description": "JSON Schema to validate against",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaSchema: map[string]interface{}{
+					schemaType:        schemaObject,
+					schemaDescription: "JSON Schema to validate against",
 				},
 				"schema_file": map[string]interface{}{
-					"type":        "string",
-					"description": "Path to JSON Schema file (alternative to inline schema)",
+					schemaType:        schemaString,
+					schemaDescription: "Path to JSON Schema file (alternative to inline schema)",
 				},
 				"fail_on_error": map[string]interface{}{
-					"type":        "boolean",
-					"default":     true,
-					"description": "Return error on validation failure (true) or continue with validation result (false)",
+					schemaType:        schemaBoolean,
+					schemaDefault:     true,
+					schemaDescription: "Return error on validation failure (true) or continue with validation result (false)",
 				},
 			},
-			"oneOf": []map[string]interface{}{
-				{"required": []string{"schema"}},
-				{"required": []string{"schema_file"}},
+			schemaOneOf: []map[string]interface{}{
+				{schemaRequired: []string{schemaSchema}},
+				{schemaRequired: []string{"schema_file"}},
 			},
 		},
 		OutputSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"valid": map[string]interface{}{"type": "boolean"},
-				"errors": map[string]interface{}{
-					"type": "array",
-					"items": map[string]interface{}{
-						"type": "object",
-						"properties": map[string]interface{}{
-							"field":       map[string]interface{}{"type": "string"},
-							"type":        map[string]interface{}{"type": "string"},
-							"description": map[string]interface{}{"type": "string"},
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaValid: map[string]interface{}{schemaType: schemaBoolean},
+				schemaErrors: map[string]interface{}{
+					schemaType: schemaArray,
+					schemaItems: map[string]interface{}{
+						schemaType: schemaObject,
+						schemaProperties: map[string]interface{}{
+							schemaField:       map[string]interface{}{schemaType: schemaString},
+							schemaType:        map[string]interface{}{schemaType: schemaString},
+							schemaDescription: map[string]interface{}{schemaType: schemaString},
 						},
 					},
 				},
-				"data": map[string]interface{}{
-					"description": "The original input data",
+				schemaData: map[string]interface{}{
+					schemaDescription: "The original input data",
 				},
 			},
 		},
@@ -1034,28 +1128,28 @@ func (b *ValidateNodeBuilder) Metadata() Metadata {
 				Name:        "Validate user object",
 				Description: "Ensure user data matches expected schema",
 				Config: map[string]interface{}{
-					"schema": map[string]interface{}{
-						"type": "object",
-						"properties": map[string]interface{}{
-							"name":  map[string]interface{}{"type": "string"},
-							"email": map[string]interface{}{"type": "string", "format": "email"},
-							"age":   map[string]interface{}{"type": "integer", "minimum": 0},
+					schemaSchema: map[string]interface{}{
+						schemaType: schemaObject,
+						schemaProperties: map[string]interface{}{
+							schemaName:  map[string]interface{}{schemaType: schemaString},
+							schemaEmail: map[string]interface{}{schemaType: schemaString, schemaFormat: schemaEmail},
+							schemaAge:   map[string]interface{}{schemaType: schemaInteger, schemaMinimum: 0},
 						},
-						"required": []string{"name", "email"},
+						schemaRequired: []string{schemaName, schemaEmail},
 					},
 				},
 				Input: map[string]interface{}{
-					"name":  "Alice",
-					"email": "alice@example.com",
-					"age":   30,
+					schemaName:  exampleUserName,
+					schemaEmail: "alice@example.com",
+					schemaAge:   30,
 				},
 				Output: map[string]interface{}{
-					"valid":  true,
-					"errors": []interface{}{},
-					"data": map[string]interface{}{
-						"name":  "Alice",
-						"email": "alice@example.com",
-						"age":   30,
+					schemaValid:  true,
+					schemaErrors: []interface{}{},
+					schemaData: map[string]interface{}{
+						schemaName:  exampleUserName,
+						schemaEmail: "alice@example.com",
+						schemaAge:   30,
 					},
 				},
 			},
@@ -1063,45 +1157,45 @@ func (b *ValidateNodeBuilder) Metadata() Metadata {
 				Name:        "Validation failure",
 				Description: "Handle invalid data gracefully",
 				Config: map[string]interface{}{
-					"schema": map[string]interface{}{
-						"type": "object",
-						"properties": map[string]interface{}{
-							"score": map[string]interface{}{
-								"type":    "number",
-								"minimum": 0,
-								"maximum": 100,
+					schemaSchema: map[string]interface{}{
+						schemaType: schemaObject,
+						schemaProperties: map[string]interface{}{
+							schemaScore: map[string]interface{}{
+								schemaType:    schemaNumber,
+								schemaMinimum: 0,
+								"maximum":     100,
 							},
 						},
-						"required": []string{"score"},
+						schemaRequired: []string{schemaScore},
 					},
 					"fail_on_error": false,
 				},
 				Input: map[string]interface{}{
-					"score": 150,
+					schemaScore: 150,
 				},
 				Output: map[string]interface{}{
-					"valid": false,
-					"errors": []interface{}{
+					schemaValid: false,
+					schemaErrors: []interface{}{
 						map[string]interface{}{
-							"field":       "score",
-							"type":        "number_gte",
-							"description": "Must be less than or equal to 100",
+							schemaField:       schemaScore,
+							schemaType:        "number_gte",
+							schemaDescription: "Must be less than or equal to 100",
 						},
 					},
-					"data": map[string]interface{}{
-						"score": 150,
+					schemaData: map[string]interface{}{
+						schemaScore: 150,
 					},
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
 // Build creates a validate node from a definition.
 func (b *ValidateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 	// Get schema configuration
-	schema, hasSchema := def.Config["schema"]
+	schema, hasSchema := def.Config[schemaSchema]
 	schemaFile, hasFile := def.Config["schema_file"].(string)
 
 	if !hasSchema && !hasFile {
@@ -1145,9 +1239,9 @@ func (b *ValidateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, erro
 
 			// Build response
 			response := map[string]interface{}{
-				"valid":  result.Valid(),
-				"errors": []interface{}{},
-				"data":   input,
+				schemaValid:  result.Valid(),
+				schemaErrors: []interface{}{},
+				schemaData:   input,
 			}
 
 			// Add validation errors if any
@@ -1155,12 +1249,12 @@ func (b *ValidateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, erro
 				errors := []interface{}{}
 				for _, err := range result.Errors() {
 					errors = append(errors, map[string]interface{}{
-						"field":       err.Field(),
-						"type":        err.Type(),
-						"description": err.Description(),
+						schemaField:       err.Field(),
+						schemaType:        err.Type(),
+						schemaDescription: err.Description(),
 					})
 				}
-				response["errors"] = errors
+				response[schemaErrors] = errors
 
 				if b.Verbose {
 					log.Printf("[%s] Validation failed with %d errors", def.Name, len(errors))
@@ -1188,51 +1282,51 @@ type AggregateNodeBuilder struct {
 func (b *AggregateNodeBuilder) Metadata() Metadata {
 	return Metadata{
 		Type:        "aggregate",
-		Category:    "data",
+		Category:    schemaData,
 		Description: "Collects and combines data from multiple inputs",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"mode": map[string]interface{}{
-					"type":        "string",
-					"enum":        []string{"array", "object", "merge", "concat"},
-					"default":     "array",
-					"description": "How to aggregate inputs: array (collect all), object (key-value pairs), merge (deep merge objects), concat (concatenate arrays)",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaMode: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaEnum:        []string{schemaArray, schemaObject, schemaMerge, "concat"},
+					schemaDefault:     schemaArray,
+					schemaDescription: "How to aggregate inputs: array (collect all), object (key-value pairs), merge (deep merge objects), concat (concatenate arrays)",
 				},
-				"key": map[string]interface{}{
-					"type":        "string",
-					"description": "Key to use for object mode (supports templates)",
+				schemaKey: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Key to use for object mode (supports templates)",
 				},
-				"count": map[string]interface{}{
-					"type":        "integer",
-					"minimum":     1,
-					"description": "Number of inputs to collect before continuing",
+				schemaCount: map[string]interface{}{
+					schemaType:        schemaInteger,
+					schemaMinimum:     1,
+					schemaDescription: "Number of inputs to collect before continuing",
 				},
-				"timeout": map[string]interface{}{
-					"type":        "string",
-					"default":     "30s",
-					"description": "Maximum time to wait for all inputs",
+				schemaTimeout: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDefault:     defaultTimeoutText,
+					schemaDescription: "Maximum time to wait for all inputs",
 				},
 				"partial": map[string]interface{}{
-					"type":        "boolean",
-					"default":     false,
-					"description": "Allow partial results if timeout occurs",
+					schemaType:        schemaBoolean,
+					schemaDefault:     false,
+					schemaDescription: "Allow partial results if timeout occurs",
 				},
 			},
 		},
 		OutputSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"data": map[string]interface{}{
-					"description": "Aggregated data (array, object, or merged result)",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaData: map[string]interface{}{
+					schemaDescription: "Aggregated data (array, object, or merged result)",
 				},
-				"count": map[string]interface{}{
-					"type":        "integer",
-					"description": "Number of items collected",
+				schemaCount: map[string]interface{}{
+					schemaType:        schemaInteger,
+					schemaDescription: "Number of items collected",
 				},
-				"complete": map[string]interface{}{
-					"type":        "boolean",
-					"description": "Whether all expected inputs were received",
+				schemaComplete: map[string]interface{}{
+					schemaType:        schemaBoolean,
+					schemaDescription: "Whether all expected inputs were received",
 				},
 			},
 		},
@@ -1241,49 +1335,49 @@ func (b *AggregateNodeBuilder) Metadata() Metadata {
 				Name:        "Collect array of results",
 				Description: "Aggregate multiple inputs into an array",
 				Config: map[string]interface{}{
-					"mode":  "array",
-					"count": 3,
+					schemaMode:  schemaArray,
+					schemaCount: 3,
 				},
 				Output: map[string]interface{}{
-					"data":     []interface{}{"input1", "input2", "input3"},
-					"count":    3,
-					"complete": true,
+					schemaData:     []interface{}{"input1", "input2", "input3"},
+					schemaCount:    3,
+					schemaComplete: true,
 				},
 			},
 			{
 				Name:        "Build object from inputs",
 				Description: "Create object with dynamic keys",
 				Config: map[string]interface{}{
-					"mode": "object",
-					"key":  "{{.type}}",
+					schemaMode: schemaObject,
+					schemaKey:  "{{.type}}",
 				},
 				Output: map[string]interface{}{
-					"data": map[string]interface{}{
-						"user":    map[string]interface{}{"type": "user", "name": "Alice"},
-						"product": map[string]interface{}{"type": "product", "name": "Widget"},
+					schemaData: map[string]interface{}{
+						schemaUser: map[string]interface{}{schemaType: schemaUser, schemaName: exampleUserName},
+						"product":  map[string]interface{}{schemaType: "product", schemaName: "Widget"},
 					},
-					"count":    2,
-					"complete": true,
+					schemaCount:    2,
+					schemaComplete: true,
 				},
 			},
 			{
 				Name:        "Merge objects deeply",
 				Description: "Deep merge multiple objects",
 				Config: map[string]interface{}{
-					"mode": "merge",
+					schemaMode: schemaMerge,
 				},
 				Output: map[string]interface{}{
-					"data": map[string]interface{}{
-						"user":     "Alice",
+					schemaData: map[string]interface{}{
+						schemaUser: exampleUserName,
 						"role":     "admin",
 						"settings": map[string]interface{}{"theme": "dark", "lang": "en"},
 					},
-					"count":    3,
-					"complete": true,
+					schemaCount:    3,
+					schemaComplete: true,
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
@@ -1291,12 +1385,12 @@ func (b *AggregateNodeBuilder) Metadata() Metadata {
 //
 //nolint:gocyclo // Configuration parsing requires handling multiple aggregation strategies
 func (b *AggregateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
-	mode, _ := def.Config["mode"].(string)
+	mode, _ := def.Config[schemaMode].(string)
 	if mode == "" {
-		mode = "array"
+		mode = schemaArray
 	}
 
-	keyTemplate, _ := def.Config["key"].(string)
+	keyTemplate, _ := def.Config[schemaKey].(string)
 
 	return pocket.NewNode[any, any](def.Name, pocket.Steps{
 		Exec: func(ctx context.Context, input any) (any, error) {
@@ -1311,7 +1405,7 @@ func (b *AggregateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, err
 				items = v
 			case map[string]interface{}:
 				// If input is a map with a "data" field containing array
-				if data, ok := v["data"].([]interface{}); ok {
+				if data, ok := v[schemaData].([]interface{}); ok {
 					items = data
 				} else {
 					// Treat single map as one item
@@ -1329,16 +1423,16 @@ func (b *AggregateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, err
 			// Aggregate based on mode
 			var result interface{}
 			switch mode {
-			case "array":
+			case schemaArray:
 				result = items
 
-			case "object":
+			case schemaObject:
 				obj := make(map[string]interface{})
 				for i, item := range items {
 					key := fmt.Sprintf("item_%d", i)
 					if keyTemplate != "" {
 						// Execute key template
-						tmpl, err := template.New("key").Parse(keyTemplate)
+						tmpl, err := template.New(schemaKey).Parse(keyTemplate)
 						if err == nil {
 							var buf bytes.Buffer
 							if err := tmpl.Execute(&buf, item); err == nil {
@@ -1350,7 +1444,7 @@ func (b *AggregateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, err
 				}
 				result = obj
 
-			case "merge":
+			case schemaMerge:
 				result = make(map[string]interface{})
 				for _, item := range items {
 					if m, ok := item.(map[string]interface{}); ok {
@@ -1374,9 +1468,9 @@ func (b *AggregateNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, err
 			}
 
 			response := map[string]interface{}{
-				"data":     result,
-				"count":    len(items),
-				"complete": true,
+				schemaData:     result,
+				schemaCount:    len(items),
+				schemaComplete: true,
 			}
 
 			return response, nil
@@ -1410,83 +1504,83 @@ type FileNodeBuilder struct {
 // Metadata returns the node metadata.
 func (b *FileNodeBuilder) Metadata() Metadata {
 	return Metadata{
-		Type:        "file",
+		Type:        schemaFile,
 		Category:    "io",
 		Description: "Reads or writes files with path restrictions",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"operation": map[string]interface{}{
-					"type":        "string",
-					"enum":        []string{"read", "write", "append", "exists", "list"},
-					"default":     "read",
-					"description": "File operation to perform",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaOperation: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaEnum:        []string{schemaRead, schemaWrite, "append", schemaExists, schemaList},
+					schemaDefault:     schemaRead,
+					schemaDescription: "File operation to perform",
 				},
-				"path": map[string]interface{}{
-					"type":        "string",
-					"description": "File path (relative to working directory or absolute if allowed)",
+				schemaPath: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "File path (relative to working directory or absolute if allowed)",
 				},
-				"content": map[string]interface{}{
-					"type":        "string",
-					"description": "Content to write (for write/append operations)",
+				schemaContent: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Content to write (for write/append operations)",
 				},
 				"encoding": map[string]interface{}{
-					"type":        "string",
-					"default":     "utf-8",
-					"description": "File encoding",
+					schemaType:        schemaString,
+					schemaDefault:     "utf-8",
+					schemaDescription: "File encoding",
 				},
 				"base_dir": map[string]interface{}{
-					"type":        "string",
-					"description": "Base directory for sandboxing (defaults to current working directory)",
+					schemaType:        schemaString,
+					schemaDescription: "Base directory for sandboxing (defaults to current working directory)",
 				},
 				"allow_absolute": map[string]interface{}{
-					"type":        "boolean",
-					"default":     false,
-					"description": "Allow absolute paths outside base directory",
+					schemaType:        schemaBoolean,
+					schemaDefault:     false,
+					schemaDescription: "Allow absolute paths outside base directory",
 				},
 				"create_dirs": map[string]interface{}{
-					"type":        "boolean",
-					"default":     false,
-					"description": "Create parent directories if they don't exist",
+					schemaType:        schemaBoolean,
+					schemaDefault:     false,
+					schemaDescription: "Create parent directories if they don't exist",
 				},
 			},
-			"required": []string{"operation", "path"},
+			schemaRequired: []string{schemaOperation, schemaPath},
 		},
 		OutputSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"path": map[string]interface{}{
-					"type":        "string",
-					"description": "Resolved file path",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaPath: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Resolved file path",
 				},
-				"exists": map[string]interface{}{
-					"type":        "boolean",
-					"description": "Whether the file exists",
+				schemaExists: map[string]interface{}{
+					schemaType:        schemaBoolean,
+					schemaDescription: "Whether the file exists",
 				},
-				"content": map[string]interface{}{
-					"type":        "string",
-					"description": "File content (for read operations)",
+				schemaContent: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "File content (for read operations)",
 				},
-				"size": map[string]interface{}{
-					"type":        "integer",
-					"description": "File size in bytes",
+				schemaSize: map[string]interface{}{
+					schemaType:        schemaInteger,
+					schemaDescription: "File size in bytes",
 				},
-				"modified": map[string]interface{}{
-					"type":        "string",
-					"format":      "date-time",
-					"description": "Last modification time",
+				schemaModified: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaFormat:      schemaDateTime,
+					schemaDescription: "Last modification time",
 				},
-				"files": map[string]interface{}{
-					"type":        "array",
-					"description": "List of files (for list operation)",
-					"items": map[string]interface{}{
-						"type": "object",
-						"properties": map[string]interface{}{
-							"name":     map[string]interface{}{"type": "string"},
-							"path":     map[string]interface{}{"type": "string"},
-							"size":     map[string]interface{}{"type": "integer"},
-							"modified": map[string]interface{}{"type": "string", "format": "date-time"},
-							"isDir":    map[string]interface{}{"type": "boolean"},
+				schemaFiles: map[string]interface{}{
+					schemaType:        schemaArray,
+					schemaDescription: "List of files (for list operation)",
+					schemaItems: map[string]interface{}{
+						schemaType: schemaObject,
+						schemaProperties: map[string]interface{}{
+							schemaName:     map[string]interface{}{schemaType: schemaString},
+							schemaPath:     map[string]interface{}{schemaType: schemaString},
+							schemaSize:     map[string]interface{}{schemaType: schemaInteger},
+							schemaModified: map[string]interface{}{schemaType: schemaString, schemaFormat: schemaDateTime},
+							schemaIsDir:    map[string]interface{}{schemaType: schemaBoolean},
 						},
 					},
 				},
@@ -1497,56 +1591,56 @@ func (b *FileNodeBuilder) Metadata() Metadata {
 				Name:        "Read file",
 				Description: "Read contents of a text file",
 				Config: map[string]interface{}{
-					"operation": "read",
-					"path":      "config.json",
+					schemaOperation: schemaRead,
+					schemaPath:      "config.json",
 				},
 				Output: map[string]interface{}{
-					"path":     "/app/config.json",
-					"exists":   true,
-					"content":  "{\"version\": \"1.0.0\"}",
-					"size":     20,
-					"modified": "2024-01-15T10:30:00Z",
+					schemaPath:     "/app/config.json",
+					schemaExists:   true,
+					schemaContent:  "{\"version\": \"1.0.0\"}",
+					schemaSize:     20,
+					schemaModified: "2024-01-15T10:30:00Z",
 				},
 			},
 			{
 				Name:        "Write file",
 				Description: "Write content to a file",
 				Config: map[string]interface{}{
-					"operation":   "write",
-					"path":        "output/result.txt",
-					"content":     "Processing complete",
-					"create_dirs": true,
+					schemaOperation: schemaWrite,
+					schemaPath:      "output/result.txt",
+					schemaContent:   schemaProcessingComplete,
+					"create_dirs":   true,
 				},
 				Output: map[string]interface{}{
-					"path":     "/app/output/result.txt",
-					"exists":   true,
-					"size":     19,
-					"modified": "2024-01-15T10:35:00Z",
+					schemaPath:     "/app/output/result.txt",
+					schemaExists:   true,
+					schemaSize:     19,
+					schemaModified: "2024-01-15T10:35:00Z",
 				},
 			},
 			{
 				Name:        "List directory",
 				Description: "List files in a directory",
 				Config: map[string]interface{}{
-					"operation": "list",
-					"path":      "data/",
+					schemaOperation: schemaList,
+					schemaPath:      "data/",
 				},
 				Output: map[string]interface{}{
-					"path":   "/app/data",
-					"exists": true,
-					"files": []interface{}{
+					schemaPath:   "/app/data",
+					schemaExists: true,
+					schemaFiles: []interface{}{
 						map[string]interface{}{
-							"name":     "file1.txt",
-							"path":     "/app/data/file1.txt",
-							"size":     1024,
-							"modified": "2024-01-14T09:00:00Z",
-							"isDir":    false,
+							schemaName:     "file1.txt",
+							schemaPath:     "/app/data/file1.txt",
+							schemaSize:     1024,
+							schemaModified: "2024-01-14T09:00:00Z",
+							schemaIsDir:    false,
 						},
 					},
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
@@ -1554,17 +1648,17 @@ func (b *FileNodeBuilder) Metadata() Metadata {
 //
 //nolint:gocyclo // Complex due to multiple operations (read/write/append/list) and security validations
 func (b *FileNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
-	operation, _ := def.Config["operation"].(string)
+	operation, _ := def.Config[schemaOperation].(string)
 	if operation == "" {
-		operation = "read"
+		operation = schemaRead
 	}
 
-	pathStr, ok := def.Config["path"].(string)
+	pathStr, ok := def.Config[schemaPath].(string)
 	if !ok || pathStr == "" {
 		return nil, fmt.Errorf("path is required")
 	}
 
-	content, _ := def.Config["content"].(string)
+	content, _ := def.Config[schemaContent].(string)
 	// Note: encoding config is reserved for future UTF-16/32 support
 
 	baseDir, _ := def.Config["base_dir"].(string)
@@ -1592,13 +1686,13 @@ func (b *FileNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 			}
 
 			switch operation {
-			case "read":
+			case schemaRead:
 				data, err := os.ReadFile(resolvedPath) // #nosec G304 - Path is validated and sandboxed
 				if err != nil {
 					if os.IsNotExist(err) {
 						return map[string]interface{}{
-							"path":   resolvedPath,
-							"exists": false,
+							schemaPath:   resolvedPath,
+							schemaExists: false,
 						}, nil
 					}
 					return nil, fmt.Errorf("read failed: %w", err)
@@ -1606,14 +1700,14 @@ func (b *FileNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 
 				info, _ := os.Stat(resolvedPath)
 				return map[string]interface{}{
-					"path":     resolvedPath,
-					"exists":   true,
-					"content":  string(data),
-					"size":     info.Size(),
-					"modified": info.ModTime().Format(time.RFC3339),
+					schemaPath:     resolvedPath,
+					schemaExists:   true,
+					schemaContent:  string(data),
+					schemaSize:     info.Size(),
+					schemaModified: info.ModTime().Format(time.RFC3339),
 				}, nil
 
-			case "write":
+			case schemaWrite:
 				// Create directories if needed
 				if createDirs {
 					dir := filepath.Dir(resolvedPath)
@@ -1625,7 +1719,7 @@ func (b *FileNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 				// Support template content with input data
 				finalContent := content
 				if strings.Contains(content, "{{") {
-					tmpl, err := template.New("content").Parse(content)
+					tmpl, err := template.New(schemaContent).Parse(content)
 					if err == nil {
 						var buf bytes.Buffer
 						if err := tmpl.Execute(&buf, input); err == nil {
@@ -1640,10 +1734,10 @@ func (b *FileNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 
 				info, _ := os.Stat(resolvedPath)
 				return map[string]interface{}{
-					"path":     resolvedPath,
-					"exists":   true,
-					"size":     info.Size(),
-					"modified": info.ModTime().Format(time.RFC3339),
+					schemaPath:     resolvedPath,
+					schemaExists:   true,
+					schemaSize:     info.Size(),
+					schemaModified: info.ModTime().Format(time.RFC3339),
 				}, nil
 
 			case "append":
@@ -1658,7 +1752,7 @@ func (b *FileNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 				// Support template content
 				finalContent := content
 				if strings.Contains(content, "{{") {
-					tmpl, err := template.New("content").Parse(content)
+					tmpl, err := template.New(schemaContent).Parse(content)
 					if err == nil {
 						var buf bytes.Buffer
 						if err := tmpl.Execute(&buf, input); err == nil {
@@ -1684,39 +1778,39 @@ func (b *FileNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 
 				info, _ := os.Stat(resolvedPath)
 				return map[string]interface{}{
-					"path":     resolvedPath,
-					"exists":   true,
-					"size":     info.Size(),
-					"modified": info.ModTime().Format(time.RFC3339),
+					schemaPath:     resolvedPath,
+					schemaExists:   true,
+					schemaSize:     info.Size(),
+					schemaModified: info.ModTime().Format(time.RFC3339),
 				}, nil
 
-			case "exists":
+			case schemaExists:
 				info, err := os.Stat(resolvedPath)
 				if err != nil {
 					if os.IsNotExist(err) {
 						return map[string]interface{}{
-							"path":   resolvedPath,
-							"exists": false,
+							schemaPath:   resolvedPath,
+							schemaExists: false,
 						}, nil
 					}
 					return nil, fmt.Errorf("stat failed: %w", err)
 				}
 
 				return map[string]interface{}{
-					"path":     resolvedPath,
-					"exists":   true,
-					"size":     info.Size(),
-					"modified": info.ModTime().Format(time.RFC3339),
-					"isDir":    info.IsDir(),
+					schemaPath:     resolvedPath,
+					schemaExists:   true,
+					schemaSize:     info.Size(),
+					schemaModified: info.ModTime().Format(time.RFC3339),
+					schemaIsDir:    info.IsDir(),
 				}, nil
 
-			case "list":
+			case schemaList:
 				entries, err := os.ReadDir(resolvedPath)
 				if err != nil {
 					if os.IsNotExist(err) {
 						return map[string]interface{}{
-							"path":   resolvedPath,
-							"exists": false,
+							schemaPath:   resolvedPath,
+							schemaExists: false,
 						}, nil
 					}
 					return nil, fmt.Errorf("list failed: %w", err)
@@ -1730,18 +1824,18 @@ func (b *FileNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 					}
 
 					files = append(files, map[string]interface{}{
-						"name":     entry.Name(),
-						"path":     filepath.Join(resolvedPath, entry.Name()),
-						"size":     info.Size(),
-						"modified": info.ModTime().Format(time.RFC3339),
-						"isDir":    entry.IsDir(),
+						schemaName:     entry.Name(),
+						schemaPath:     filepath.Join(resolvedPath, entry.Name()),
+						schemaSize:     info.Size(),
+						schemaModified: info.ModTime().Format(time.RFC3339),
+						schemaIsDir:    entry.IsDir(),
 					})
 				}
 
 				return map[string]interface{}{
-					"path":   resolvedPath,
-					"exists": true,
-					"files":  files,
+					schemaPath:   resolvedPath,
+					schemaExists: true,
+					schemaFiles:  files,
 				}, nil
 
 			default:
@@ -1799,64 +1893,64 @@ func (b *ExecNodeBuilder) Metadata() Metadata {
 		Category:    "io",
 		Description: "Executes shell commands with restrictions",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"command": map[string]interface{}{
-					"type":        "string",
-					"description": "Command to execute",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaCommand: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Command to execute",
 				},
-				"args": map[string]interface{}{
-					"type":        "array",
-					"description": "Command arguments",
-					"items": map[string]interface{}{
-						"type": "string",
+				schemaArgs: map[string]interface{}{
+					schemaType:        schemaArray,
+					schemaDescription: "Command arguments",
+					schemaItems: map[string]interface{}{
+						schemaType: schemaString,
 					},
 				},
-				"timeout": map[string]interface{}{
-					"type":        "string",
-					"description": "Execution timeout",
-					"default":     "30s",
+				schemaTimeout: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Execution timeout",
+					schemaDefault:     defaultTimeoutText,
 				},
 				"allowed_commands": map[string]interface{}{
-					"type":        "array",
-					"description": "List of allowed commands (whitelist)",
-					"items": map[string]interface{}{
-						"type": "string",
+					schemaType:        schemaArray,
+					schemaDescription: "List of allowed commands (whitelist)",
+					schemaItems: map[string]interface{}{
+						schemaType: schemaString,
 					},
 				},
 				"env": map[string]interface{}{
-					"type":        "object",
-					"description": "Environment variables to set",
+					schemaType:        schemaObject,
+					schemaDescription: "Environment variables to set",
 					"additionalProperties": map[string]interface{}{
-						"type": "string",
+						schemaType: schemaString,
 					},
 				},
 				"working_dir": map[string]interface{}{
-					"type":        "string",
-					"description": "Working directory for command",
+					schemaType:        schemaString,
+					schemaDescription: "Working directory for command",
 				},
 				"capture_output": map[string]interface{}{
-					"type":        "boolean",
-					"description": "Whether to capture command output",
-					"default":     true,
+					schemaType:        schemaBoolean,
+					schemaDescription: "Whether to capture command output",
+					schemaDefault:     true,
 				},
 			},
-			"required": []string{"command"},
+			schemaRequired: []string{schemaCommand},
 		},
 		OutputSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
 				"stdout": map[string]interface{}{
-					"type": "string",
+					schemaType: schemaString,
 				},
 				"stderr": map[string]interface{}{
-					"type": "string",
+					schemaType: schemaString,
 				},
 				"exit_code": map[string]interface{}{
-					"type": "integer",
+					schemaType: schemaInteger,
 				},
-				"duration": map[string]interface{}{
-					"type": "string",
+				schemaDuration: map[string]interface{}{
+					schemaType: schemaString,
 				},
 			},
 		},
@@ -1865,30 +1959,30 @@ func (b *ExecNodeBuilder) Metadata() Metadata {
 				Name:        "List files",
 				Description: "List files in current directory",
 				Config: map[string]interface{}{
-					"command": "ls",
-					"args":    []interface{}{"-la"},
+					schemaCommand: "ls",
+					schemaArgs:    []interface{}{"-la"},
 				},
 			},
 			{
 				Name:        "Run with timeout",
 				Description: "Execute command with timeout",
 				Config: map[string]interface{}{
-					"command": "sleep",
-					"args":    []interface{}{"5"},
-					"timeout": "2s",
+					schemaCommand: "sleep",
+					schemaArgs:    []interface{}{"5"},
+					schemaTimeout: "2s",
 				},
 			},
 			{
 				Name:        "Restricted commands",
 				Description: "Only allow specific commands",
 				Config: map[string]interface{}{
-					"command":          "echo",
-					"args":             []interface{}{"Hello, World!"},
-					"allowed_commands": []string{"echo", "ls", "cat"},
+					schemaCommand:      schemaEcho,
+					schemaArgs:         []interface{}{schemaHelloWorld},
+					"allowed_commands": []string{schemaEcho, "ls", "cat"},
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
@@ -1897,14 +1991,14 @@ func (b *ExecNodeBuilder) Metadata() Metadata {
 //nolint:gocyclo // Complex due to security validations, restrictions, and error handling
 func (b *ExecNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 	// Get command configuration
-	command, ok := def.Config["command"].(string)
+	command, ok := def.Config[schemaCommand].(string)
 	if !ok || command == "" {
 		return nil, fmt.Errorf("command is required")
 	}
 
 	// Get arguments
 	var args []string
-	if argsRaw, ok := def.Config["args"].([]interface{}); ok {
+	if argsRaw, ok := def.Config[schemaArgs].([]interface{}); ok {
 		for i, arg := range argsRaw {
 			argStr, ok := arg.(string)
 			if !ok {
@@ -1915,7 +2009,7 @@ func (b *ExecNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 	}
 
 	// Get timeout
-	timeoutStr, _ := def.Config["timeout"].(string)
+	timeoutStr, _ := def.Config[schemaTimeout].(string)
 	timeout, err := time.ParseDuration(timeoutStr)
 	if err != nil || timeout <= 0 {
 		timeout = 30 * time.Second
@@ -2023,10 +2117,10 @@ func (b *ExecNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 			}
 
 			result := map[string]interface{}{
-				"command":   command,
-				"args":      args,
-				"exit_code": exitCode,
-				"duration":  duration.String(),
+				schemaCommand:  command,
+				schemaArgs:     args,
+				"exit_code":    exitCode,
+				schemaDuration: duration.String(),
 			}
 
 			if captureOutput {
@@ -2050,63 +2144,63 @@ func (b *ParallelNodeBuilder) Metadata() Metadata {
 		Category:    "flow",
 		Description: "Executes multiple operations in parallel",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"tasks": map[string]interface{}{
-					"type":        "array",
-					"description": "List of tasks to execute in parallel",
-					"items": map[string]interface{}{
-						"type": "object",
-						"properties": map[string]interface{}{
-							"name": map[string]interface{}{
-								"type":        "string",
-								"description": "Task name",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaTasks: map[string]interface{}{
+					schemaType:        schemaArray,
+					schemaDescription: "List of tasks to execute in parallel",
+					schemaItems: map[string]interface{}{
+						schemaType: schemaObject,
+						schemaProperties: map[string]interface{}{
+							schemaName: map[string]interface{}{
+								schemaType:        schemaString,
+								schemaDescription: "Task name",
 							},
-							"operation": map[string]interface{}{
-								"type":        "string",
-								"description": "Operation to perform",
+							schemaOperation: map[string]interface{}{
+								schemaType:        schemaString,
+								schemaDescription: "Operation to perform",
 							},
-							"config": map[string]interface{}{
-								"type":        "object",
-								"description": "Task-specific configuration",
+							schemaConfig: map[string]interface{}{
+								schemaType:        schemaObject,
+								schemaDescription: "Task-specific configuration",
 							},
 						},
-						"required": []string{"name", "operation"},
+						schemaRequired: []string{schemaName, schemaOperation},
 					},
 				},
 				"max_concurrency": map[string]interface{}{
-					"type":        "integer",
-					"description": "Maximum number of concurrent tasks",
-					"minimum":     1,
-					"default":     10,
+					schemaType:        schemaInteger,
+					schemaDescription: "Maximum number of concurrent tasks",
+					schemaMinimum:     1,
+					schemaDefault:     10,
 				},
 				"fail_fast": map[string]interface{}{
-					"type":        "boolean",
-					"description": "Stop all tasks if one fails",
-					"default":     false,
+					schemaType:        schemaBoolean,
+					schemaDescription: "Stop all tasks if one fails",
+					schemaDefault:     false,
 				},
-				"timeout": map[string]interface{}{
-					"type":        "string",
-					"description": "Overall timeout for all tasks",
-					"default":     "5m",
+				schemaTimeout: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Overall timeout for all tasks",
+					schemaDefault:     "5m",
 				},
 			},
-			"required": []string{"tasks"},
+			schemaRequired: []string{schemaTasks},
 		},
 		OutputSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
 				"results": map[string]interface{}{
-					"type":        "array",
-					"description": "Results from all tasks",
+					schemaType:        schemaArray,
+					schemaDescription: "Results from all tasks",
 				},
-				"errors": map[string]interface{}{
-					"type":        "array",
-					"description": "Errors from failed tasks",
+				schemaErrors: map[string]interface{}{
+					schemaType:        schemaArray,
+					schemaDescription: "Errors from failed tasks",
 				},
-				"duration": map[string]interface{}{
-					"type":        "string",
-					"description": "Total execution time",
+				schemaDuration: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Total execution time",
 				},
 			},
 		},
@@ -2115,19 +2209,19 @@ func (b *ParallelNodeBuilder) Metadata() Metadata {
 				Name:        "Parallel API calls",
 				Description: "Fetch data from multiple APIs concurrently",
 				Config: map[string]interface{}{
-					"tasks": []interface{}{
+					schemaTasks: []interface{}{
 						map[string]interface{}{
-							"name":      "fetch_users",
-							"operation": "http_get",
-							"config": map[string]interface{}{
-								"url": "https://api.example.com/users",
+							schemaName:      "fetch_users",
+							schemaOperation: schemaHttpGet,
+							schemaConfig: map[string]interface{}{
+								schemaUrl: "https://api.example.com/users",
 							},
 						},
 						map[string]interface{}{
-							"name":      "fetch_posts",
-							"operation": "http_get",
-							"config": map[string]interface{}{
-								"url": "https://api.example.com/posts",
+							schemaName:      "fetch_posts",
+							schemaOperation: schemaHttpGet,
+							schemaConfig: map[string]interface{}{
+								schemaUrl: "https://api.example.com/posts",
 							},
 						},
 					},
@@ -2138,22 +2232,22 @@ func (b *ParallelNodeBuilder) Metadata() Metadata {
 				Name:        "Parallel processing with fail-fast",
 				Description: "Process multiple items, stop on first failure",
 				Config: map[string]interface{}{
-					"tasks": []interface{}{
+					schemaTasks: []interface{}{
 						map[string]interface{}{
-							"name":      "process_1",
-							"operation": "transform",
+							schemaName:      "process_1",
+							schemaOperation: schemaTransform,
 						},
 						map[string]interface{}{
-							"name":      "process_2",
-							"operation": "transform",
+							schemaName:      "process_2",
+							schemaOperation: schemaTransform,
 						},
 					},
-					"fail_fast": true,
-					"timeout":   "30s",
+					"fail_fast":   true,
+					schemaTimeout: defaultTimeoutText,
 				},
 			},
 		},
-		Since: "1.0.0",
+		Since: initialNodeVersion,
 	}
 }
 
@@ -2162,7 +2256,7 @@ func (b *ParallelNodeBuilder) Metadata() Metadata {
 //nolint:gocyclo // Complex due to concurrent execution handling and error aggregation
 func (b *ParallelNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 	// Get tasks configuration
-	tasksRaw, ok := def.Config["tasks"].([]interface{})
+	tasksRaw, ok := def.Config[schemaTasks].([]interface{})
 	if !ok {
 		return nil, fmt.Errorf("tasks must be an array")
 	}
@@ -2181,17 +2275,17 @@ func (b *ParallelNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, erro
 			return nil, fmt.Errorf("task %d must be an object", i)
 		}
 
-		name, ok := taskMap["name"].(string)
+		name, ok := taskMap[schemaName].(string)
 		if !ok || name == "" {
 			return nil, fmt.Errorf("task %d missing name", i)
 		}
 
-		operation, ok := taskMap["operation"].(string)
+		operation, ok := taskMap[schemaOperation].(string)
 		if !ok || operation == "" {
 			return nil, fmt.Errorf("task %d missing operation", i)
 		}
 
-		config, _ := taskMap["config"].(map[string]interface{})
+		config, _ := taskMap[schemaConfig].(map[string]interface{})
 
 		tasks = append(tasks, Task{
 			Name:      name,
@@ -2211,7 +2305,7 @@ func (b *ParallelNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, erro
 		failFast = ff
 	}
 
-	timeoutStr, _ := def.Config["timeout"].(string)
+	timeoutStr, _ := def.Config[schemaTimeout].(string)
 	timeout, err := time.ParseDuration(timeoutStr)
 	if err != nil || timeout <= 0 {
 		timeout = 5 * time.Minute
@@ -2309,16 +2403,16 @@ func (b *ParallelNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, erro
 			for res := range resultsChan {
 				if res.Error != nil {
 					errors = append(errors, map[string]interface{}{
-						"task":  res.Name,
-						"error": res.Error.Error(),
+						schemaTask: res.Name,
+						"error":    res.Error.Error(),
 					})
 					if b.Verbose {
 						log.Printf("[%s] Task %s failed: %v", def.Name, res.Name, res.Error)
 					}
 				} else {
 					results = append(results, map[string]interface{}{
-						"task":   res.Name,
-						"result": res.Result,
+						schemaTask: res.Name,
+						"result":   res.Result,
 					})
 					resultMap[res.Name] = res.Result
 					if b.Verbose {
@@ -2340,9 +2434,9 @@ func (b *ParallelNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, erro
 			}
 
 			return map[string]interface{}{
-				"results":  results,
-				"errors":   errors,
-				"duration": duration.String(),
+				"results":      results,
+				schemaErrors:   errors,
+				schemaDuration: duration.String(),
 				"summary": map[string]interface{}{
 					"total":      len(tasks),
 					"successful": len(results),
@@ -2362,21 +2456,21 @@ func executeTask(_ context.Context, task struct {
 }, input interface{}) (interface{}, error) {
 	// Simulate different operations
 	switch task.Operation {
-	case "http_get":
+	case schemaHttpGet:
 		// Simulate HTTP GET
 		time.Sleep(100 * time.Millisecond)
 		return map[string]interface{}{
-			"status": 200,
-			"data":   fmt.Sprintf("Data from %s", task.Name),
+			schemaStatus: 200,
+			schemaData:   fmt.Sprintf("Data from %s", task.Name),
 		}, nil
 
-	case "transform":
+	case schemaTransform:
 		// Simulate data transformation
 		time.Sleep(50 * time.Millisecond)
 		return map[string]interface{}{
-			"transformed": true,
-			"task":        task.Name,
-			"input":       input,
+			schemaTransformed: true,
+			schemaTask:        task.Name,
+			schemaInput:       input,
 		}, nil
 
 	case "error":
@@ -2385,9 +2479,9 @@ func executeTask(_ context.Context, task struct {
 
 	default:
 		return map[string]interface{}{
-			"task":      task.Name,
-			"operation": task.Operation,
-			"input":     input,
+			schemaTask:      task.Name,
+			schemaOperation: task.Operation,
+			schemaInput:     input,
 		}, nil
 	}
 }
@@ -2401,33 +2495,33 @@ type LuaNodeBuilder struct {
 func (b *LuaNodeBuilder) Metadata() Metadata {
 	return Metadata{
 		Type:        "lua",
-		Category:    "script",
+		Category:    schemaScript,
 		Description: "Execute Lua scripts for custom logic",
 		ConfigSchema: map[string]interface{}{
-			"type": "object",
-			"properties": map[string]interface{}{
-				"script": map[string]interface{}{
-					"type":        "string",
-					"description": "Lua script to execute",
+			schemaType: schemaObject,
+			schemaProperties: map[string]interface{}{
+				schemaScript: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Lua script to execute",
 				},
-				"file": map[string]interface{}{
-					"type":        "string",
-					"description": "Path to Lua script file",
+				schemaFile: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Path to Lua script file",
 				},
 				"sandbox": map[string]interface{}{
-					"type":        "boolean",
-					"description": "Enable sandboxing (removes io, os, debug, etc)",
-					"default":     true,
+					schemaType:        schemaBoolean,
+					schemaDescription: "Enable sandboxing (removes io, os, debug, etc)",
+					schemaDefault:     true,
 				},
-				"timeout": map[string]interface{}{
-					"type":        "string",
-					"description": "Script execution timeout",
-					"default":     "5s",
+				schemaTimeout: map[string]interface{}{
+					schemaType:        schemaString,
+					schemaDescription: "Script execution timeout",
+					schemaDefault:     "5s",
 				},
 			},
-			"oneOf": []map[string]interface{}{
-				{"required": []string{"script"}},
-				{"required": []string{"file"}},
+			schemaOneOf: []map[string]interface{}{
+				{schemaRequired: []string{schemaScript}},
+				{schemaRequired: []string{schemaFile}},
 			},
 		},
 		Examples: []Example{
@@ -2435,7 +2529,7 @@ func (b *LuaNodeBuilder) Metadata() Metadata {
 				Name:        "Filter high scores",
 				Description: "Filter items based on score threshold",
 				Config: map[string]interface{}{
-					"script": `
+					schemaScript: `
 if input.score > 0.8 then
     return {status = "high", data = input}
 else
@@ -2447,7 +2541,7 @@ end`,
 				Name:        "Transform data",
 				Description: "Transform input data with custom logic",
 				Config: map[string]interface{}{
-					"script": `
+					schemaScript: `
 -- Double all numeric values
 local result = {}
 for k, v in pairs(input) do
@@ -2466,8 +2560,8 @@ return result`,
 
 // Build creates a new Lua script node.
 func (b *LuaNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
-	script, hasScript := def.Config["script"].(string)
-	file, hasFile := def.Config["file"].(string)
+	script, hasScript := def.Config[schemaScript].(string)
+	file, hasFile := def.Config[schemaFile].(string)
 
 	if !hasScript && !hasFile {
 		return nil, fmt.Errorf("either 'script' or 'file' must be specified")
@@ -2482,7 +2576,7 @@ func (b *LuaNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 		sandbox = s
 	}
 
-	timeoutStr, _ := def.Config["timeout"].(string)
+	timeoutStr, _ := def.Config[schemaTimeout].(string)
 	timeout, err := time.ParseDuration(timeoutStr)
 	if err != nil || timeout == 0 {
 		timeout = 5 * time.Second
@@ -2517,7 +2611,7 @@ func (b *LuaNodeBuilder) Build(def *yaml.NodeDefinition) (pocket.Node, error) {
 
 				// Convert input to Lua
 				pushValue(l, input)
-				l.SetGlobal("input")
+				l.SetGlobal(schemaInput)
 
 				// Load and execute script
 				var err error
@@ -2565,7 +2659,7 @@ func setupSandbox(l *lua.State) {
 	// Load only safe libraries using the proper Require method
 	lua.Require(l, "_G", lua.BaseOpen, true)
 	l.Pop(1)
-	lua.Require(l, "string", lua.StringOpen, true)
+	lua.Require(l, schemaString, lua.StringOpen, true)
 	l.Pop(1)
 	lua.Require(l, "table", lua.TableOpen, true)
 	l.Pop(1)
@@ -2620,11 +2714,11 @@ func addCustomFunctions(l *lua.State) {
 		case l.IsNil(1):
 			l.PushString("nil")
 		case l.IsBoolean(1):
-			l.PushString("boolean")
+			l.PushString(schemaBoolean)
 		case l.IsNumber(1):
-			l.PushString("number")
+			l.PushString(schemaNumber)
 		case l.IsString(1):
-			l.PushString("string")
+			l.PushString(schemaString)
 		case l.IsTable(1):
 			l.PushString("table")
 		case l.IsFunction(1):

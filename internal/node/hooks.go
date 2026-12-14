@@ -10,6 +10,15 @@ import (
 	"github.com/agentstation/pocket/middleware"
 )
 
+const (
+	fieldStage = "stage"
+)
+
+const (
+	fieldAfter  = "after"
+	fieldBefore = "before"
+)
+
 // Hook represents a lifecycle hook.
 type Hook interface {
 	Name() string
@@ -119,9 +128,9 @@ func (h *hookedNode) Prep(ctx context.Context, store pocket.StoreReader, input a
 	_ = h.manager.Trigger(ctx, &Event{
 		Type:     EventPrep,
 		NodeName: h.inner.Name(),
-		Phase:    "before",
+		Phase:    fieldBefore,
 		Input:    input,
-		Metadata: map[string]any{"stage": "prep"},
+		Metadata: map[string]any{fieldStage: string(EventPrep)},
 	})
 
 	result, err := h.inner.Prep(ctx, store, input)
@@ -130,11 +139,11 @@ func (h *hookedNode) Prep(ctx context.Context, store pocket.StoreReader, input a
 	event := Event{
 		Type:     EventPrep,
 		NodeName: h.inner.Name(),
-		Phase:    "after",
+		Phase:    fieldAfter,
 		Input:    input,
 		Output:   result,
 		Error:    err,
-		Metadata: map[string]any{"stage": "prep"},
+		Metadata: map[string]any{fieldStage: string(EventPrep)},
 	}
 
 	if err != nil {
@@ -150,9 +159,9 @@ func (h *hookedNode) Exec(ctx context.Context, input any) (any, error) {
 	_ = h.manager.Trigger(ctx, &Event{
 		Type:     EventExec,
 		NodeName: h.inner.Name(),
-		Phase:    "before",
+		Phase:    fieldBefore,
 		Input:    input,
-		Metadata: map[string]any{"stage": "exec"},
+		Metadata: map[string]any{fieldStage: string(EventExec)},
 	})
 
 	result, err := h.inner.Exec(ctx, input)
@@ -161,11 +170,11 @@ func (h *hookedNode) Exec(ctx context.Context, input any) (any, error) {
 	event := Event{
 		Type:     EventExec,
 		NodeName: h.inner.Name(),
-		Phase:    "after",
+		Phase:    fieldAfter,
 		Input:    input,
 		Output:   result,
 		Error:    err,
-		Metadata: map[string]any{"stage": "exec"},
+		Metadata: map[string]any{fieldStage: string(EventExec)},
 	}
 
 	if err != nil {
@@ -174,7 +183,7 @@ func (h *hookedNode) Exec(ctx context.Context, input any) (any, error) {
 		_ = h.manager.Trigger(ctx, &Event{
 			Type:     EventSuccess,
 			NodeName: h.inner.Name(),
-			Phase:    "exec",
+			Phase:    string(EventExec),
 			Output:   result,
 		})
 	}
@@ -188,12 +197,12 @@ func (h *hookedNode) Post(ctx context.Context, store pocket.StoreWriter, input, 
 	_ = h.manager.Trigger(ctx, &Event{
 		Type:     EventPost,
 		NodeName: h.inner.Name(),
-		Phase:    "before",
+		Phase:    fieldBefore,
 		Input:    input,
 		Metadata: map[string]any{
-			"stage": "post",
-			"prep":  prep,
-			"exec":  exec,
+			fieldStage:        "post",
+			string(EventPrep): prep,
+			string(EventExec): exec,
 		},
 	})
 
@@ -203,13 +212,13 @@ func (h *hookedNode) Post(ctx context.Context, store pocket.StoreWriter, input, 
 	event := Event{
 		Type:     EventPost,
 		NodeName: h.inner.Name(),
-		Phase:    "after",
+		Phase:    fieldAfter,
 		Input:    input,
 		Output:   output,
 		Error:    err,
 		Metadata: map[string]any{
-			"stage": "post",
-			"next":  next,
+			fieldStage: "post",
+			"next":     next,
 		},
 	}
 
@@ -304,7 +313,7 @@ func (h *MetricsHook) Name() string {
 func (h *MetricsHook) Execute(ctx context.Context, event *Event) error {
 	switch event.Type {
 	case EventPrep, EventExec, EventPost:
-		if event.Phase == "before" {
+		if event.Phase == fieldBefore {
 			h.collector.RecordPhaseStart(event.NodeName, string(event.Type))
 		} else {
 			h.collector.RecordPhaseEnd(event.NodeName, string(event.Type), event.Error)
@@ -345,11 +354,11 @@ func (h *TracingHook) Execute(ctx context.Context, event *Event) error {
 	defer h.mu.Unlock()
 
 	switch event.Phase {
-	case "before":
+	case fieldBefore:
 		// Start span
 		_, finish := h.tracer.StartSpan(ctx, fmt.Sprintf("%s.%s", event.NodeName, event.Type))
 		h.spans[spanKey] = finish
-	case "after":
+	case fieldAfter:
 		// End span
 		if finish, ok := h.spans[spanKey]; ok {
 			finish()

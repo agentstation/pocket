@@ -15,6 +15,10 @@ import (
 	"github.com/agentstation/pocket/batch"
 )
 
+const (
+	keyTitle = "title"
+)
+
 // Document represents a document to process.
 type Document struct {
 	ID      int
@@ -253,7 +257,7 @@ func main() {
 
 			return map[string]interface{}{
 				"id":        doc.ID,
-				"title":     doc.Title,
+				keyTitle:    doc.Title,
 				"wordCount": wordCount,
 				"summary":   fmt.Sprintf("Doc %d: %s (%d words)", doc.ID, doc.Title, wordCount),
 			}, nil
@@ -304,7 +308,7 @@ func main() {
 			// Extract content
 			d := doc.(Document)
 			return map[string]string{
-				"title":   d.Title,
+				keyTitle:  d.Title,
 				"content": d.Content,
 			}, nil
 		},
@@ -320,7 +324,7 @@ func main() {
 			sentences := strings.Count(content, ".") + strings.Count(content, "!") + strings.Count(content, "?")
 
 			return map[string]interface{}{
-				"title":     d["title"],
+				keyTitle:    d[keyTitle],
 				"wordCount": len(words),
 				"sentences": sentences,
 				"avgWords":  float64(len(words)) / float64(sentences),
@@ -333,7 +337,7 @@ func main() {
 			// Format results
 			a := analysis.(map[string]interface{})
 			return fmt.Sprintf("%s: %d words, %d sentences, %.1f words/sentence",
-				a["title"], a["wordCount"], a["sentences"], a["avgWords"]), nil
+				a[keyTitle], a["wordCount"], a["sentences"], a["avgWords"]), nil
 		},
 	})
 

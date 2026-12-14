@@ -11,6 +11,13 @@ import (
 	"github.com/agentstation/pocket/plugins"
 )
 
+const (
+	fixture100       = "1.0.0"
+	fixture10MB      = "10MB"
+	fixtureSentiment = "sentiment"
+	fixtureWasm      = "wasm"
+)
+
 // Test WASM module that implements a simple echo plugin.
 var testWASM = []byte{
 	0x00, 0x61, 0x73, 0x6d, 0x01, 0x00, 0x00, 0x00, // WASM magic number and version
@@ -23,10 +30,10 @@ func TestNewPlugin(t *testing.T) {
 
 	metadata := plugins.Metadata{
 		Name:        "test-plugin",
-		Version:     "1.0.0",
+		Version:     fixture100,
 		Description: "Test plugin",
 		Author:      "Test",
-		Runtime:     "wasm",
+		Runtime:     fixtureWasm,
 		Binary:      "test.wasm",
 		Nodes: []plugins.NodeDefinition{
 			{
@@ -80,10 +87,10 @@ func TestLoadPlugin(t *testing.T) {
 	// Create a test manifest
 	manifest := plugins.Metadata{
 		Name:        "test-plugin",
-		Version:     "1.0.0",
+		Version:     fixture100,
 		Description: "Test plugin",
 		Author:      "Test",
-		Runtime:     "wasm",
+		Runtime:     fixtureWasm,
 		Binary:      "test.wasm",
 		Nodes: []plugins.NodeDefinition{
 			{
@@ -93,7 +100,7 @@ func TestLoadPlugin(t *testing.T) {
 			},
 		},
 		Permissions: plugins.Permissions{
-			Memory:  "10MB",
+			Memory:  fixture10MB,
 			Timeout: 5 * time.Second,
 		},
 	}
@@ -127,15 +134,15 @@ func TestLoadPlugin(t *testing.T) {
 func TestPluginMetadata(t *testing.T) {
 	metadata := plugins.Metadata{
 		Name:        "sentiment-analyzer",
-		Version:     "1.0.0",
+		Version:     fixture100,
 		Description: "Analyzes text sentiment",
 		Author:      "Pocket Team",
 		License:     "MIT",
-		Runtime:     "wasm",
+		Runtime:     fixtureWasm,
 		Binary:      "plugin.wasm",
 		Nodes: []plugins.NodeDefinition{
 			{
-				Type:        "sentiment",
+				Type:        fixtureSentiment,
 				Category:    "ai",
 				Description: "Analyze text sentiment",
 				ConfigSchema: map[string]interface{}{
@@ -150,12 +157,12 @@ func TestPluginMetadata(t *testing.T) {
 			},
 		},
 		Permissions: plugins.Permissions{
-			Memory:  "10MB",
+			Memory:  fixture10MB,
 			Timeout: 5 * time.Second,
 		},
 		Requirements: plugins.Requirements{
 			Pocket: ">=1.0.0",
-			Memory: "10MB",
+			Memory: fixture10MB,
 		},
 	}
 
@@ -163,16 +170,16 @@ func TestPluginMetadata(t *testing.T) {
 	if metadata.Name != "sentiment-analyzer" {
 		t.Errorf("Expected name 'sentiment-analyzer', got %s", metadata.Name)
 	}
-	if metadata.Version != "1.0.0" {
+	if metadata.Version != fixture100 {
 		t.Errorf("Expected version '1.0.0', got %s", metadata.Version)
 	}
 	if len(metadata.Nodes) != 1 {
 		t.Errorf("Expected 1 node, got %d", len(metadata.Nodes))
 	}
-	if metadata.Nodes[0].Type != "sentiment" {
+	if metadata.Nodes[0].Type != fixtureSentiment {
 		t.Errorf("Expected node type 'sentiment', got %s", metadata.Nodes[0].Type)
 	}
-	if metadata.Permissions.Memory != "10MB" {
+	if metadata.Permissions.Memory != fixture10MB {
 		t.Errorf("Expected memory permission '10MB', got %s", metadata.Permissions.Memory)
 	}
 	if metadata.Requirements.Pocket != ">=1.0.0" {
@@ -183,7 +190,7 @@ func TestPluginMetadata(t *testing.T) {
 // TestPluginRequest tests the request/response serialization.
 func TestPluginRequest(t *testing.T) {
 	req := plugins.Request{
-		Node:     "sentiment",
+		Node:     fixtureSentiment,
 		Function: "exec",
 		Config: map[string]interface{}{
 			"threshold": 0.1,

@@ -13,6 +13,12 @@ import (
 )
 
 const (
+	keyBot     = "bot"
+	keyHistory = "history"
+	keyMessage = "message"
+)
+
+const (
 	doneRoute = "done"
 )
 
@@ -33,7 +39,7 @@ func main() {
 	ctx := context.Background()
 
 	// Initialize chat history
-	_ = store.Set(ctx, "history", []string{})
+	_ = store.Set(ctx, keyHistory, []string{})
 
 	// Create router node that analyzes messages and routes to appropriate bot
 	router := pocket.NewNode[any, any]("router", pocket.Steps{
@@ -54,7 +60,7 @@ func main() {
 
 			// Simple analysis based on content
 			analysis := map[string]interface{}{
-				"message":       msg,
+				keyMessage:      msg,
 				"length":        len(msg),
 				"hasQuestion":   strings.Contains(msg, "?"),
 				"isComplex":     len(msg) > 50 || strings.Contains(strings.ToLower(msg), "explain"),
@@ -80,18 +86,18 @@ func main() {
 	simpleBot := pocket.NewNode[any, any]("simple", pocket.Steps{
 		Prep: func(ctx context.Context, store pocket.StoreReader, input any) (any, error) {
 			// Load chat context
-			history, _ := store.Get(ctx, "history")
+			history, _ := store.Get(ctx, keyHistory)
 			return map[string]interface{}{
-				"message": input,
-				"history": history,
-				"bot":     "SimpleBot",
+				keyMessage: input,
+				keyHistory: history,
+				keyBot:     "SimpleBot",
 			}, nil
 		},
 		Exec: func(ctx context.Context, data any) (any, error) {
 			// Generate response
 			d := data.(map[string]interface{})
-			message := d["message"].(string)
-			bot := d["bot"].(string)
+			message := d[keyMessage].(string)
+			bot := d[keyBot].(string)
 
 			// Simulate simple response
 			response := fmt.Sprintf("[%s] I can help with that! %s", bot, message)
@@ -104,13 +110,13 @@ func main() {
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, data, response any) (any, string, error) {
 			// Update history
 			d := data.(map[string]interface{})
-			history := d["history"].([]string)
-			message := d["message"].(string)
+			history := d[keyHistory].([]string)
+			message := d[keyMessage].(string)
 
 			history = append(history,
 				fmt.Sprintf("User: %s", message),
 				response.(string))
-			_ = store.Set(ctx, "history", history)
+			_ = store.Set(ctx, keyHistory, history)
 
 			return response, doneRoute, nil
 		},
@@ -120,18 +126,18 @@ func main() {
 	expertBot := pocket.NewNode[any, any]("expert", pocket.Steps{
 		Prep: func(ctx context.Context, store pocket.StoreReader, input any) (any, error) {
 			// Load chat context and prepare analysis
-			history, _ := store.Get(ctx, "history")
+			history, _ := store.Get(ctx, keyHistory)
 			return map[string]interface{}{
-				"message": input,
-				"history": history,
-				"bot":     "ExpertBot",
+				keyMessage: input,
+				keyHistory: history,
+				keyBot:     "ExpertBot",
 			}, nil
 		},
 		Exec: func(ctx context.Context, data any) (any, error) {
 			// Generate expert response
 			d := data.(map[string]interface{})
-			message := d["message"].(string)
-			bot := d["bot"].(string)
+			message := d[keyMessage].(string)
+			bot := d[keyBot].(string)
 
 			// Simulate expert analysis
 			response := fmt.Sprintf("[%s] Let me provide a detailed analysis: %s", bot, message)
@@ -144,13 +150,13 @@ func main() {
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, data, response any) (any, string, error) {
 			// Update history with expert response
 			d := data.(map[string]interface{})
-			history := d["history"].([]string)
-			message := d["message"].(string)
+			history := d[keyHistory].([]string)
+			message := d[keyMessage].(string)
 
 			history = append(history,
 				fmt.Sprintf("User: %s", message),
 				response.(string))
-			_ = store.Set(ctx, "history", history)
+			_ = store.Set(ctx, keyHistory, history)
 
 			return response, doneRoute, nil
 		},
@@ -160,18 +166,18 @@ func main() {
 	creativeBot := pocket.NewNode[any, any]("creative", pocket.Steps{
 		Prep: func(ctx context.Context, store pocket.StoreReader, input any) (any, error) {
 			// Prepare creative context
-			history, _ := store.Get(ctx, "history")
+			history, _ := store.Get(ctx, keyHistory)
 			return map[string]interface{}{
-				"message": input,
-				"history": history,
-				"bot":     "CreativeBot",
+				keyMessage: input,
+				keyHistory: history,
+				keyBot:     "CreativeBot",
 			}, nil
 		},
 		Exec: func(ctx context.Context, data any) (any, error) {
 			// Generate creative response
 			d := data.(map[string]interface{})
-			message := d["message"].(string)
-			bot := d["bot"].(string)
+			message := d[keyMessage].(string)
+			bot := d[keyBot].(string)
 
 			// Simulate creative response
 			response := fmt.Sprintf("[%s] 🎨 How delightful! Here's something creative: ", bot)
@@ -193,13 +199,13 @@ func main() {
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, data, response any) (any, string, error) {
 			// Update history
 			d := data.(map[string]interface{})
-			history := d["history"].([]string)
-			message := d["message"].(string)
+			history := d[keyHistory].([]string)
+			message := d[keyMessage].(string)
 
 			history = append(history,
 				fmt.Sprintf("User: %s", message),
 				response.(string))
-			_ = store.Set(ctx, "history", history)
+			_ = store.Set(ctx, keyHistory, history)
 
 			return response, doneRoute, nil
 		},
@@ -238,7 +244,7 @@ func main() {
 	}
 
 	// Print chat history
-	if history, ok := store.Get(ctx, "history"); ok {
+	if history, ok := store.Get(ctx, keyHistory); ok {
 		fmt.Println("\n=== Chat History ===")
 		for _, line := range history.([]string) {
 			fmt.Println(line)
@@ -249,7 +255,7 @@ func main() {
 	fmt.Println("\n=== Using Builder Pattern ===")
 
 	// Clear history
-	_ = store.Set(ctx, "history", []string{})
+	_ = store.Set(ctx, keyHistory, []string{})
 
 	// Build a more complex graph with input validation
 	inputValidator := pocket.NewNode[any, any]("input", pocket.Steps{
@@ -271,7 +277,7 @@ func main() {
 		Exec: func(ctx context.Context, msg any) (any, error) {
 			// Add metadata
 			return map[string]interface{}{
-				"message":   msg,
+				keyMessage:  msg,
 				"timestamp": "2024-01-01T12:00:00Z", // In real app, use time.Now()
 				"validated": true,
 			}, nil
@@ -279,7 +285,7 @@ func main() {
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, msg, data any) (any, string, error) {
 			// Extract message for routing
 			d := data.(map[string]interface{})
-			return d["message"], "route", nil
+			return d[keyMessage], "route", nil
 		},
 	})
 
