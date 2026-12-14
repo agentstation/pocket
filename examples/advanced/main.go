@@ -16,6 +16,16 @@ import (
 )
 
 const (
+	keyResponse  = "response"
+	keySentiment = "sentiment"
+)
+
+const (
+	keyEntities = "entities"
+	keyProvider = "provider"
+)
+
+const (
 	defaultRoute = "default"
 )
 
@@ -204,7 +214,7 @@ func main() {
 			if time.Now().Unix()%3 == 0 { // Fail 1/3 of the time
 				return nil, errors.New("primary provider timeout")
 			}
-			return map[string]string{"provider": "GPT-4", "response": "Primary response"}, nil
+			return map[string]string{keyProvider: "GPT-4", keyResponse: "Primary response"}, nil
 		},
 	})
 
@@ -214,7 +224,7 @@ func main() {
 		Weight: 0.8,
 		Handler: func(ctx context.Context, input any) (any, error) {
 			// Simulate secondary provider
-			return map[string]string{"provider": "Claude", "response": "Secondary response"}, nil
+			return map[string]string{keyProvider: "Claude", keyResponse: "Secondary response"}, nil
 		},
 	})
 
@@ -223,7 +233,7 @@ func main() {
 		Name:   "tertiary-local",
 		Weight: 0.5,
 		Handler: func(ctx context.Context, input any) (any, error) {
-			return map[string]string{"provider": "Local Model", "response": "Tertiary response"}, nil
+			return map[string]string{keyProvider: "Local Model", keyResponse: "Tertiary response"}, nil
 		},
 		Transform: func(input any) any {
 			// Transform input for local model
@@ -260,7 +270,7 @@ func main() {
 			log.Printf("Chain failed: %v", err)
 		} else {
 			resp := result.(map[string]string)
-			fmt.Printf("Chain attempt %d: Provider=%s, Response=%s\n", i+1, resp["provider"], resp["response"])
+			fmt.Printf("Chain attempt %d: Provider=%s, Response=%s\n", i+1, resp[keyProvider], resp[keyResponse])
 		}
 	}
 
@@ -364,10 +374,10 @@ func createExtractionGraph() *pocket.Graph {
 		pocket.Steps{
 			Exec: func(ctx context.Context, input any) (any, error) {
 				// Simulate entity extraction
-				entities := []string{"sentiment", "entities", "text"}
+				entities := []string{keySentiment, keyEntities, "text"}
 				return map[string]any{
-					"entities": entities,
-					"count":    len(entities),
+					keyEntities: entities,
+					"count":     len(entities),
 				}, nil
 			},
 		},
@@ -379,8 +389,8 @@ func createExtractionGraph() *pocket.Graph {
 			Exec: func(ctx context.Context, input any) (any, error) {
 				// Simulate sentiment analysis
 				return map[string]any{
-					"sentiment": "positive",
-					"score":     0.85,
+					keySentiment: "positive",
+					"score":      0.85,
 				}, nil
 			},
 		},
@@ -391,21 +401,21 @@ func createExtractionGraph() *pocket.Graph {
 		pocket.Steps{
 			Prep: func(ctx context.Context, store pocket.StoreReader, input any) (any, error) {
 				// Get results from store in prep step
-				entities, _ := store.Get(ctx, "entities")
-				sentiment, _ := store.Get(ctx, "sentiment")
+				entities, _ := store.Get(ctx, keyEntities)
+				sentiment, _ := store.Get(ctx, keySentiment)
 
 				return map[string]interface{}{
-					"entities":  entities,
-					"sentiment": sentiment,
+					keyEntities:  entities,
+					keySentiment: sentiment,
 				}, nil
 			},
 			Exec: func(ctx context.Context, prepData any) (any, error) {
 				data := prepData.(map[string]interface{})
 				return map[string]any{
 					"extraction_results": map[string]any{
-						"entities":  data["entities"],
-						"sentiment": data["sentiment"],
-						"timestamp": time.Now(),
+						keyEntities:  data[keyEntities],
+						keySentiment: data[keySentiment],
+						"timestamp":  time.Now(),
 					},
 				}, nil
 			},
@@ -424,7 +434,7 @@ func createExtractionGraph() *pocket.Graph {
 				return result, err
 			},
 			Post: func(ctx context.Context, store pocket.StoreWriter, input, prepData, result any) (any, string, error) {
-				if err := store.Set(ctx, "entities", result); err != nil {
+				if err := store.Set(ctx, keyEntities, result); err != nil {
 					return nil, "", fmt.Errorf("failed to store entities: %w", err)
 				}
 				return result, defaultRoute, nil
@@ -439,7 +449,7 @@ func createExtractionGraph() *pocket.Graph {
 				return result, err
 			},
 			Post: func(ctx context.Context, store pocket.StoreWriter, input, prepData, result any) (any, string, error) {
-				if err := store.Set(ctx, "sentiment", result); err != nil {
+				if err := store.Set(ctx, keySentiment, result); err != nil {
 					return nil, "", fmt.Errorf("failed to store sentiment: %w", err)
 				}
 				return result, defaultRoute, nil

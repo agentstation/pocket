@@ -38,7 +38,7 @@ func BenchmarkSingleNodeExecution(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = graph.Run(ctx, "test")
+		_, _ = graph.Run(ctx, testValue)
 	}
 }
 
@@ -64,7 +64,7 @@ func BenchmarkLifecycleSteps(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = graph.Run(ctx, "test")
+		_, _ = graph.Run(ctx, testValue)
 	}
 }
 
@@ -85,7 +85,7 @@ func BenchmarkPipelineMultiNode(b *testing.B) {
 
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		_, _ = pocket.Pipeline(ctx, nodes, store, "test")
+		_, _ = pocket.Pipeline(ctx, nodes, store, testValue)
 	}
 }
 
@@ -105,7 +105,7 @@ func BenchmarkRunConcurrentManyNodes(b *testing.B) {
 	ctx := context.Background()
 	inputs := make([]any, len(nodes))
 	for i := range inputs {
-		inputs[i] = "test"
+		inputs[i] = testValue
 	}
 
 	b.ResetTimer()
@@ -265,7 +265,7 @@ func BenchmarkTypedStore(b *testing.B) {
 // Benchmark scoped store.
 func BenchmarkScopedStore(b *testing.B) {
 	store := pocket.NewStore()
-	scoped := store.Scope("test")
+	scoped := store.Scope(testValue)
 	ctx := context.Background()
 
 	b.Run("Set", func(b *testing.B) {

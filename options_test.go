@@ -31,7 +31,7 @@ func testSimpleNodeWithExec(t *testing.T) {
 	)
 
 	graph := pocket.NewGraph(node, store)
-	result, err := graph.Run(ctx, "test")
+	result, err := graph.Run(ctx, testValue)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -63,7 +63,7 @@ func testNodeWithAllLifecycle(t *testing.T) {
 	)
 
 	graph := pocket.NewGraph(node, store)
-	result, err := graph.Run(ctx, "test")
+	result, err := graph.Run(ctx, testValue)
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
@@ -97,7 +97,7 @@ func testNodeWithErrorHandler(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		result, err := graph.Run(ctx, "test")
+		result, err := graph.Run(ctx, testValue)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -132,7 +132,7 @@ func testNodeWithErrorHandler(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		_, err := graph.Run(ctx, "test")
+		_, err := graph.Run(ctx, testValue)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -163,7 +163,7 @@ func TestGlobalDefaults(t *testing.T) {
 		})
 
 		// Create node without prep - should use global default
-		node := pocket.NewNode[any, any]("test",
+		node := pocket.NewNode[any, any](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					return "executed", nil
@@ -172,7 +172,7 @@ func TestGlobalDefaults(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		_, err := graph.Run(ctx, "test")
+		_, err := graph.Run(ctx, testValue)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -208,7 +208,7 @@ func TestGlobalDefaults(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		_, err := graph.Run(ctx, "test")
+		_, err := graph.Run(ctx, testValue)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}
@@ -247,7 +247,7 @@ func TestGlobalDefaults(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		result, err := graph.Run(ctx, "test")
+		result, err := graph.Run(ctx, testValue)
 		if err != nil {
 			t.Fatalf("unexpected error: %v", err)
 		}

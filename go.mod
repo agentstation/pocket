@@ -2,7 +2,7 @@ module github.com/agentstation/pocket
 
 go 1.23.0
 
-toolchain go1.24.5
+toolchain go1.26.12
 
 require (
 	github.com/Shopify/go-lua v0.0.0-20250718183320-1e37f32ad7d0

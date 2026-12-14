@@ -9,6 +9,10 @@ import (
 )
 
 const (
+	fixtureBob = "Bob"
+)
+
+const (
 	testUserName = "Alice"
 )
 
@@ -115,7 +119,7 @@ func TestTypedStore(t *testing.T) {
 		{
 			name: "delete user",
 			op: func() error {
-				user := User{ID: "456", Name: "Bob", Age: 25}
+				user := User{ID: "456", Name: fixtureBob, Age: 25}
 				_ = userStore.Set(ctx, "user:456", user)
 				return userStore.Delete(ctx, "user:456")
 			},
@@ -150,7 +154,7 @@ func TestScopedStore(t *testing.T) {
 
 	// Set values in different scopes
 	userStore.Set(ctx, "name", testUserName)
-	_ = adminStore.Set(ctx, "name", "Bob")
+	_ = adminStore.Set(ctx, "name", fixtureBob)
 
 	// Check isolation
 	userName, ok := userStore.Get(ctx, "name")
@@ -159,7 +163,7 @@ func TestScopedStore(t *testing.T) {
 	}
 
 	adminName, ok := adminStore.Get(ctx, "name")
-	if !ok || adminName != "Bob" {
+	if !ok || adminName != fixtureBob {
 		t.Errorf("adminStore.Get(name) = %v, %v; want Bob, true", adminName, ok)
 	}
 
@@ -178,7 +182,7 @@ func TestScopedStore(t *testing.T) {
 
 	// Admin scope should still have its value
 	adminName, ok = adminStore.Get(ctx, "name")
-	if !ok || adminName != "Bob" {
+	if !ok || adminName != fixtureBob {
 		t.Errorf("adminStore.Get(name) after user delete = %v, %v; want Bob, true", adminName, ok)
 	}
 }

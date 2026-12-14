@@ -9,6 +9,10 @@ import (
 	"github.com/agentstation/pocket"
 )
 
+const (
+	fieldYaml = "yaml"
+)
+
 // YAMLNode creates a node that marshals its output to YAML format.
 // If execFn is provided, it wraps the function to marshal its output as YAML.
 // If execFn is nil, the node will marshal its input as YAML.
@@ -39,7 +43,7 @@ func YAMLNode(name string, execFn pocket.ExecFunc) pocket.Node {
 		return YAMLOutput{
 			YAML:   string(yamlBytes),
 			Data:   dataToMarshal,
-			Format: "yaml",
+			Format: fieldYaml,
 		}, nil
 	}
 
@@ -70,7 +74,7 @@ func YAMLNodeWithLifecycle(name string, prep pocket.PrepFunc, exec pocket.ExecFu
 			return YAMLOutput{
 				YAML:   string(yamlBytes),
 				Data:   result,
-				Format: "yaml",
+				Format: fieldYaml,
 			}, nil
 		}
 	} else {
@@ -84,7 +88,7 @@ func YAMLNodeWithLifecycle(name string, prep pocket.PrepFunc, exec pocket.ExecFu
 			return YAMLOutput{
 				YAML:   string(yamlBytes),
 				Data:   input,
-				Format: "yaml",
+				Format: fieldYaml,
 			}, nil
 		}
 	}

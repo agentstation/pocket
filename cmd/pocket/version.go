@@ -10,7 +10,7 @@ import (
 
 // versionCmd represents the version command.
 var versionCmd = &cobra.Command{
-	Use:   "version",
+	Use:   fieldVersion,
 	Short: "Show version information",
 	Long:  `Display version information about the Pocket CLI.`,
 	Example: `  # Show version
@@ -23,10 +23,10 @@ var versionCmd = &cobra.Command{
   pocket version --output yaml`,
 	RunE: func(cmd *cobra.Command, args []string) error {
 		versionInfo := map[string]string{
-			"version":   version,
-			"commit":    commit,
-			"buildDate": buildDate,
-			"goVersion": goVersion,
+			fieldVersion: version,
+			"commit":     commit,
+			"buildDate":  buildDate,
+			"goVersion":  goVersion,
 		}
 
 		switch output {

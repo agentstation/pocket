@@ -13,6 +13,56 @@ import (
 )
 
 const (
+	fixtureRead = "read"
+	fixtureType = "type"
+)
+
+const (
+	fixtureAge           = "age"
+	fixtureAlice         = "Alice"
+	fixtureArgs          = "args"
+	fixtureBaseDir       = "base_dir"
+	fixtureCommand       = "command"
+	fixtureContent       = "content"
+	fixtureCount         = "count"
+	fixtureEmail         = "email"
+	fixtureFailOnError   = "fail_on_error"
+	fixtureFile          = "file"
+	fixtureHelloWorld    = "Hello, World!"
+	fixtureHttpGet       = "http_get"
+	fixtureInteger       = "integer"
+	fixtureMessage       = "message"
+	fixtureMode          = "mode"
+	fixtureObject        = "object"
+	fixtureOperation     = "operation"
+	fixtureOther         = "other"
+	fixturePOST          = "POST"
+	fixturePath          = "path"
+	fixturePrice         = "price"
+	fixtureProperties    = "properties"
+	fixtureRequired      = "required"
+	fixtureSchema        = "schema"
+	fixtureScore         = "score"
+	fixtureScript        = "script"
+	fixtureString        = "string"
+	fixtureTask1         = "task1"
+	fixtureTask2         = "task2"
+	fixtureTask3         = "task3"
+	fixtureTasks         = "tasks"
+	fixtureTestAggregate = "test-aggregate"
+	fixtureTestExec      = "test-exec"
+	fixtureTestFile      = "test-file"
+	fixtureTestJsonpath  = "test-jsonpath"
+	fixtureTestParallel  = "test-parallel"
+	fixtureTestValidate  = "test-validate"
+	fixtureTimeout       = "timeout"
+	fixtureTransform     = "transform"
+	fixtureUrl           = "url"
+	fixtureUser          = "user"
+	fixtureValue         = "value"
+)
+
+const (
 	categoryData = "data"
 	categoryIO   = "io"
 	categoryCore = "core"
@@ -24,7 +74,7 @@ func TestEchoNode(t *testing.T) {
 	def := &yaml.NodeDefinition{
 		Name: "test-echo",
 		Config: map[string]interface{}{
-			"message": "Test message",
+			fixtureMessage: "Test message",
 		},
 	}
 
@@ -35,7 +85,7 @@ func TestEchoNode(t *testing.T) {
 
 	ctx := context.Background()
 	store := pocket.NewStore()
-	input := map[string]interface{}{"test": "data"}
+	input := map[string]interface{}{fixtureTest: categoryData}
 
 	// Run lifecycle
 	prepResult, err := node.Prep(ctx, store, input)
@@ -59,8 +109,8 @@ func TestEchoNode(t *testing.T) {
 		t.Fatalf("Expected map output, got %T", output)
 	}
 
-	if result["message"] != "Test message" {
-		t.Errorf("Expected message 'Test message', got %v", result["message"])
+	if result[fixtureMessage] != "Test message" {
+		t.Errorf("Expected message 'Test message', got %v", result[fixtureMessage])
 	}
 
 	if next != "default" {
@@ -110,17 +160,17 @@ func TestConditionalNode(t *testing.T) {
 	}{
 		{
 			name:     "high score",
-			input:    map[string]interface{}{"score": 0.9},
+			input:    map[string]interface{}{fixtureScore: 0.9},
 			expected: "high",
 		},
 		{
 			name:     "medium score",
-			input:    map[string]interface{}{"score": 0.6},
+			input:    map[string]interface{}{fixtureScore: 0.6},
 			expected: "medium",
 		},
 		{
 			name:     "low score",
-			input:    map[string]interface{}{"score": 0.3},
+			input:    map[string]interface{}{fixtureScore: 0.3},
 			expected: "low",
 		},
 	}
@@ -175,7 +225,7 @@ func TestRouterNode(t *testing.T) {
 
 	ctx := context.Background()
 	store := pocket.NewStore()
-	input := "test" //nolint:goconst // test string literal is fine
+	input := fixtureTest //nolint:goconst // test string literal is fine
 
 	_, next, err := node.Post(ctx, store, input, input, input)
 	if err != nil {
@@ -199,7 +249,7 @@ func TestTransformNode(t *testing.T) {
 	}
 
 	ctx := context.Background()
-	input := map[string]interface{}{"data": "test"}
+	input := map[string]interface{}{categoryData: fixtureTest}
 
 	result, err := node.Exec(ctx, input)
 	if err != nil {
@@ -242,7 +292,7 @@ func TestTransformNodeWithScore(t *testing.T) {
 		t.Fatalf("Expected map output, got %T", result)
 	}
 
-	score, ok := output["score"].(float64)
+	score, ok := output[fixtureScore].(float64)
 	if !ok {
 		t.Fatal("Expected score in output")
 	}
@@ -284,7 +334,7 @@ func TestInvalidConfigurations(t *testing.T) {
 	t.Run("conditional without conditions", func(t *testing.T) {
 		builder := &ConditionalNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name:   "test",
+			Name:   fixtureTest,
 			Config: map[string]interface{}{},
 		}
 
@@ -300,7 +350,7 @@ func TestInvalidConfigurations(t *testing.T) {
 	t.Run("conditional with invalid condition", func(t *testing.T) {
 		builder := &ConditionalNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test",
+			Name: fixtureTest,
 			Config: map[string]interface{}{
 				"conditions": []interface{}{
 					"invalid", // Not a map
@@ -335,8 +385,8 @@ func TestTemplateNode(t *testing.T) {
 
 		ctx := context.Background()
 		input := map[string]interface{}{
-			"name":  "Alice",
-			"count": 5,
+			fixtureName:  fixtureAlice,
+			fixtureCount: 5,
 		}
 
 		result, err := node.Exec(ctx, input)
@@ -366,7 +416,7 @@ func TestTemplateNode(t *testing.T) {
 		}
 
 		ctx := context.Background()
-		input := map[string]interface{}{"name": "Bob"}
+		input := map[string]interface{}{fixtureName: "Bob"}
 
 		result, err := node.Exec(ctx, input)
 		if err != nil {
@@ -378,8 +428,8 @@ func TestTemplateNode(t *testing.T) {
 			t.Fatalf("Expected map result for JSON, got %T", result)
 		}
 
-		if jsonResult["user"] != "Bob" {
-			t.Errorf("Expected user 'Bob', got '%v'", jsonResult["user"])
+		if jsonResult[fixtureUser] != "Bob" {
+			t.Errorf("Expected user 'Bob', got '%v'", jsonResult[fixtureUser])
 		}
 		if jsonResult["active"] != true {
 			t.Errorf("Expected active true, got '%v'", jsonResult["active"])
@@ -428,9 +478,9 @@ func TestHTTPNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-http",
 			Config: map[string]interface{}{
-				"url":     "https://example.com/api",
-				"method":  "POST",
-				"timeout": "10s",
+				fixtureUrl:     "https://example.com/api",
+				fixtureMethod:  fixturePOST,
+				fixtureTimeout: "10s",
 				"headers": map[string]interface{}{
 					"Authorization": "Bearer token",
 				},
@@ -475,9 +525,9 @@ func TestJSONPathNode(t *testing.T) {
 	t.Run("extract simple field", func(t *testing.T) {
 		builder := &JSONPathNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-jsonpath",
+			Name: fixtureTestJsonpath,
 			Config: map[string]interface{}{
-				"path": "$.user.name",
+				fixturePath: "$.user.name",
 			},
 		}
 
@@ -487,9 +537,9 @@ func TestJSONPathNode(t *testing.T) {
 		}
 
 		input := map[string]interface{}{
-			"user": map[string]interface{}{
-				"name": "Alice",
-				"age":  30,
+			fixtureUser: map[string]interface{}{
+				fixtureName: fixtureAlice,
+				fixtureAge:  30,
 			},
 		}
 
@@ -499,7 +549,7 @@ func TestJSONPathNode(t *testing.T) {
 			t.Fatalf("Failed to run graph: %v", err)
 		}
 
-		if result != "Alice" {
+		if result != fixtureAlice {
 			t.Errorf("Expected 'Alice', got %v", result)
 		}
 	})
@@ -507,10 +557,10 @@ func TestJSONPathNode(t *testing.T) {
 	t.Run("extract from array", func(t *testing.T) {
 		builder := &JSONPathNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-jsonpath",
+			Name: fixtureTestJsonpath,
 			Config: map[string]interface{}{
-				"path":     "$.items[*].price",
-				"multiple": true,
+				fixturePath: "$.items[*].price",
+				"multiple":  true,
 			},
 		}
 
@@ -521,9 +571,9 @@ func TestJSONPathNode(t *testing.T) {
 
 		input := map[string]interface{}{
 			"items": []interface{}{
-				map[string]interface{}{"name": "Book", "price": 10.99},
-				map[string]interface{}{"name": "Pen", "price": 2.50},
-				map[string]interface{}{"name": "Notebook", "price": 5.00},
+				map[string]interface{}{fixtureName: "Book", fixturePrice: 10.99},
+				map[string]interface{}{fixtureName: "Pen", fixturePrice: 2.50},
+				map[string]interface{}{fixtureName: "Notebook", fixturePrice: 5.00},
 			},
 		}
 
@@ -553,10 +603,10 @@ func TestJSONPathNode(t *testing.T) {
 	t.Run("use default value", func(t *testing.T) {
 		builder := &JSONPathNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-jsonpath",
+			Name: fixtureTestJsonpath,
 			Config: map[string]interface{}{
-				"path":    "$.missing.field",
-				"default": "Not found",
+				fixturePath: "$.missing.field",
+				"default":   "Not found",
 			},
 		}
 
@@ -566,7 +616,7 @@ func TestJSONPathNode(t *testing.T) {
 		}
 
 		input := map[string]interface{}{
-			"other": "data",
+			fixtureOther: categoryData,
 		}
 
 		graph := pocket.NewGraph(node, store)
@@ -583,10 +633,10 @@ func TestJSONPathNode(t *testing.T) {
 	t.Run("extract first element", func(t *testing.T) {
 		builder := &JSONPathNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-jsonpath",
+			Name: fixtureTestJsonpath,
 			Config: map[string]interface{}{
-				"path":     "$.numbers[0]",
-				"multiple": false,
+				fixturePath: "$.numbers[0]",
+				"multiple":  false,
 			},
 		}
 
@@ -614,10 +664,10 @@ func TestJSONPathNode(t *testing.T) {
 	t.Run("unwrap single element array", func(t *testing.T) {
 		builder := &JSONPathNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-jsonpath",
+			Name: fixtureTestJsonpath,
 			Config: map[string]interface{}{
-				"path":   "$.single",
-				"unwrap": true,
+				fixturePath: "$.single",
+				"unwrap":    true,
 			},
 		}
 
@@ -645,7 +695,7 @@ func TestJSONPathNode(t *testing.T) {
 	t.Run("missing path", func(t *testing.T) {
 		builder := &JSONPathNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name:   "test-jsonpath",
+			Name:   fixtureTestJsonpath,
 			Config: map[string]interface{}{},
 		}
 
@@ -661,9 +711,9 @@ func TestJSONPathNode(t *testing.T) {
 	t.Run("invalid jsonpath expression", func(t *testing.T) {
 		builder := &JSONPathNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-jsonpath",
+			Name: fixtureTestJsonpath,
 			Config: map[string]interface{}{
-				"path": "$[invalid syntax",
+				fixturePath: "$[invalid syntax",
 			},
 		}
 
@@ -699,16 +749,16 @@ func TestValidateNode(t *testing.T) {
 	t.Run("valid data passes schema", func(t *testing.T) {
 		builder := &ValidateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-validate",
+			Name: fixtureTestValidate,
 			Config: map[string]interface{}{
-				"schema": map[string]interface{}{
-					"type": "object",
-					"properties": map[string]interface{}{
-						"name":  map[string]interface{}{"type": "string"},
-						"email": map[string]interface{}{"type": "string", "format": "email"},
-						"age":   map[string]interface{}{"type": "integer", "minimum": 0},
+				fixtureSchema: map[string]interface{}{
+					fixtureType: fixtureObject,
+					fixtureProperties: map[string]interface{}{
+						fixtureName:  map[string]interface{}{fixtureType: fixtureString},
+						fixtureEmail: map[string]interface{}{fixtureType: fixtureString, "format": fixtureEmail},
+						fixtureAge:   map[string]interface{}{fixtureType: fixtureInteger, fixtureMinimum: 0},
 					},
-					"required": []string{"name", "email"},
+					fixtureRequired: []string{fixtureName, fixtureEmail},
 				},
 			},
 		}
@@ -719,9 +769,9 @@ func TestValidateNode(t *testing.T) {
 		}
 
 		input := map[string]interface{}{
-			"name":  "Alice",
-			"email": "alice@example.com",
-			"age":   30,
+			fixtureName:  fixtureAlice,
+			fixtureEmail: "alice@example.com",
+			fixtureAge:   30,
 		}
 
 		graph := pocket.NewGraph(node, store)
@@ -748,20 +798,20 @@ func TestValidateNode(t *testing.T) {
 	t.Run("invalid data fails validation", func(t *testing.T) {
 		builder := &ValidateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-validate",
+			Name: fixtureTestValidate,
 			Config: map[string]interface{}{
-				"schema": map[string]interface{}{
-					"type": "object",
-					"properties": map[string]interface{}{
-						"score": map[string]interface{}{
-							"type":    "number",
-							"minimum": 0,
-							"maximum": 100,
+				fixtureSchema: map[string]interface{}{
+					fixtureType: fixtureObject,
+					fixtureProperties: map[string]interface{}{
+						fixtureScore: map[string]interface{}{
+							fixtureType:    "number",
+							fixtureMinimum: 0,
+							"maximum":      100,
 						},
 					},
-					"required": []string{"score"},
+					fixtureRequired: []string{fixtureScore},
 				},
-				"fail_on_error": false, // Don't fail, just return validation result
+				fixtureFailOnError: false, // Don't fail, just return validation result
 			},
 		}
 
@@ -771,7 +821,7 @@ func TestValidateNode(t *testing.T) {
 		}
 
 		input := map[string]interface{}{
-			"score": 150, // Exceeds maximum
+			fixtureScore: 150, // Exceeds maximum
 		}
 
 		graph := pocket.NewGraph(node, store)
@@ -798,16 +848,16 @@ func TestValidateNode(t *testing.T) {
 	t.Run("missing required field", func(t *testing.T) {
 		builder := &ValidateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-validate",
+			Name: fixtureTestValidate,
 			Config: map[string]interface{}{
-				"schema": map[string]interface{}{
-					"type": "object",
-					"properties": map[string]interface{}{
-						"name": map[string]interface{}{"type": "string"},
+				fixtureSchema: map[string]interface{}{
+					fixtureType: fixtureObject,
+					fixtureProperties: map[string]interface{}{
+						fixtureName: map[string]interface{}{fixtureType: fixtureString},
 					},
-					"required": []string{"name"},
+					fixtureRequired: []string{fixtureName},
 				},
-				"fail_on_error": false,
+				fixtureFailOnError: false,
 			},
 		}
 
@@ -817,7 +867,7 @@ func TestValidateNode(t *testing.T) {
 		}
 
 		input := map[string]interface{}{
-			"other": "field",
+			fixtureOther: "field",
 		}
 
 		graph := pocket.NewGraph(node, store)
@@ -839,15 +889,15 @@ func TestValidateNode(t *testing.T) {
 	t.Run("fail on error mode", func(t *testing.T) {
 		builder := &ValidateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-validate",
+			Name: fixtureTestValidate,
 			Config: map[string]interface{}{
-				"schema": map[string]interface{}{
-					"type": "object",
-					"properties": map[string]interface{}{
-						"count": map[string]interface{}{"type": "integer"},
+				fixtureSchema: map[string]interface{}{
+					fixtureType: fixtureObject,
+					fixtureProperties: map[string]interface{}{
+						fixtureCount: map[string]interface{}{fixtureType: fixtureInteger},
 					},
 				},
-				"fail_on_error": true, // Default behavior
+				fixtureFailOnError: true, // Default behavior
 			},
 		}
 
@@ -857,7 +907,7 @@ func TestValidateNode(t *testing.T) {
 		}
 
 		input := map[string]interface{}{
-			"count": "not a number", // Invalid type
+			fixtureCount: "not a number", // Invalid type
 		}
 
 		graph := pocket.NewGraph(node, store)
@@ -873,7 +923,7 @@ func TestValidateNode(t *testing.T) {
 	t.Run("missing schema config", func(t *testing.T) {
 		builder := &ValidateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name:   "test-validate",
+			Name:   fixtureTestValidate,
 			Config: map[string]interface{}{},
 		}
 
@@ -909,9 +959,9 @@ func TestAggregateNode(t *testing.T) {
 	t.Run("aggregate array mode", func(t *testing.T) {
 		builder := &AggregateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-aggregate",
+			Name: fixtureTestAggregate,
 			Config: map[string]interface{}{
-				"mode": "array",
+				fixtureMode: "array",
 			},
 		}
 
@@ -933,27 +983,27 @@ func TestAggregateNode(t *testing.T) {
 			t.Fatalf("Expected map result, got %T", result)
 		}
 
-		data, ok := res["data"].([]interface{})
+		data, ok := res[categoryData].([]interface{})
 		if !ok {
-			t.Fatalf("Expected array data, got %T", res["data"])
+			t.Fatalf("Expected array data, got %T", res[categoryData])
 		}
 
 		if len(data) != 3 {
 			t.Errorf("Expected 3 items, got %d", len(data))
 		}
 
-		if res["count"].(int) != 3 {
-			t.Errorf("Expected count 3, got %v", res["count"])
+		if res[fixtureCount].(int) != 3 {
+			t.Errorf("Expected count 3, got %v", res[fixtureCount])
 		}
 	})
 
 	t.Run("aggregate object mode with template key", func(t *testing.T) {
 		builder := &AggregateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-aggregate",
+			Name: fixtureTestAggregate,
 			Config: map[string]interface{}{
-				"mode": "object",
-				"key":  "{{.type}}",
+				fixtureMode: fixtureObject,
+				"key":       "{{.type}}",
 			},
 		}
 
@@ -963,8 +1013,8 @@ func TestAggregateNode(t *testing.T) {
 		}
 
 		input := []interface{}{
-			map[string]interface{}{"type": "user", "name": "Alice"},
-			map[string]interface{}{"type": "product", "name": "Widget"},
+			map[string]interface{}{fixtureType: fixtureUser, fixtureName: fixtureAlice},
+			map[string]interface{}{fixtureType: "product", fixtureName: "Widget"},
 		}
 
 		graph := pocket.NewGraph(node, store)
@@ -978,12 +1028,12 @@ func TestAggregateNode(t *testing.T) {
 			t.Fatalf("Expected map result, got %T", result)
 		}
 
-		data, ok := res["data"].(map[string]interface{})
+		data, ok := res[categoryData].(map[string]interface{})
 		if !ok {
-			t.Fatalf("Expected object data, got %T", res["data"])
+			t.Fatalf("Expected object data, got %T", res[categoryData])
 		}
 
-		if _, exists := data["user"]; !exists {
+		if _, exists := data[fixtureUser]; !exists {
 			t.Error("Expected 'user' key in result")
 		}
 		if _, exists := data["product"]; !exists {
@@ -994,9 +1044,9 @@ func TestAggregateNode(t *testing.T) {
 	t.Run("aggregate merge mode", func(t *testing.T) {
 		builder := &AggregateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-aggregate",
+			Name: fixtureTestAggregate,
 			Config: map[string]interface{}{
-				"mode": "merge",
+				fixtureMode: "merge",
 			},
 		}
 
@@ -1006,7 +1056,7 @@ func TestAggregateNode(t *testing.T) {
 		}
 
 		input := []interface{}{
-			map[string]interface{}{"user": "Alice", "role": "admin"},
+			map[string]interface{}{fixtureUser: fixtureAlice, "role": "admin"},
 			map[string]interface{}{"settings": map[string]interface{}{"theme": "dark"}},
 			map[string]interface{}{"settings": map[string]interface{}{"lang": "en"}},
 		}
@@ -1022,14 +1072,14 @@ func TestAggregateNode(t *testing.T) {
 			t.Fatalf("Expected map result, got %T", result)
 		}
 
-		data, ok := res["data"].(map[string]interface{})
+		data, ok := res[categoryData].(map[string]interface{})
 		if !ok {
-			t.Fatalf("Expected object data, got %T", res["data"])
+			t.Fatalf("Expected object data, got %T", res[categoryData])
 		}
 
 		// Check merged result
-		if data["user"] != "Alice" {
-			t.Errorf("Expected user=Alice, got %v", data["user"])
+		if data[fixtureUser] != fixtureAlice {
+			t.Errorf("Expected user=Alice, got %v", data[fixtureUser])
 		}
 		if data["role"] != "admin" {
 			t.Errorf("Expected role=admin, got %v", data["role"])
@@ -1050,9 +1100,9 @@ func TestAggregateNode(t *testing.T) {
 	t.Run("aggregate concat mode", func(t *testing.T) {
 		builder := &AggregateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-aggregate",
+			Name: fixtureTestAggregate,
 			Config: map[string]interface{}{
-				"mode": "concat",
+				fixtureMode: "concat",
 			},
 		}
 
@@ -1078,9 +1128,9 @@ func TestAggregateNode(t *testing.T) {
 			t.Fatalf("Expected map result, got %T", result)
 		}
 
-		data, ok := res["data"].([]interface{})
+		data, ok := res[categoryData].([]interface{})
 		if !ok {
-			t.Fatalf("Expected array data, got %T", res["data"])
+			t.Fatalf("Expected array data, got %T", res[categoryData])
 		}
 
 		expected := []interface{}{"a", "b", "c", "d", "e"}
@@ -1098,9 +1148,9 @@ func TestAggregateNode(t *testing.T) {
 	t.Run("invalid mode", func(t *testing.T) {
 		builder := &AggregateNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-aggregate",
+			Name: fixtureTestAggregate,
 			Config: map[string]interface{}{
-				"mode": "invalid",
+				fixtureMode: "invalid",
 			},
 		}
 
@@ -1110,7 +1160,7 @@ func TestAggregateNode(t *testing.T) {
 		}
 
 		graph := pocket.NewGraph(node, store)
-		_, err = graph.Run(ctx, []interface{}{"test"})
+		_, err = graph.Run(ctx, []interface{}{fixtureTest})
 		if err == nil {
 			t.Error("Expected error for invalid mode")
 		}
@@ -1144,7 +1194,7 @@ func TestFileNode(t *testing.T) {
 
 	t.Run("read existing file", func(t *testing.T) {
 		// Create test file
-		testContent := "Hello, World!"
+		testContent := fixtureHelloWorld
 		testFile := filepath.Join(tempDir, "test.txt")
 		if err := os.WriteFile(testFile, []byte(testContent), 0o644); err != nil {
 			t.Fatalf("Failed to create test file: %v", err)
@@ -1152,11 +1202,11 @@ func TestFileNode(t *testing.T) {
 
 		builder := &FileNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-file",
+			Name: fixtureTestFile,
 			Config: map[string]interface{}{
-				"operation": "read",
-				"path":      "test.txt",
-				"base_dir":  tempDir,
+				fixtureOperation: fixtureRead,
+				fixturePath:      "test.txt",
+				fixtureBaseDir:   tempDir,
 			},
 		}
 
@@ -1180,19 +1230,19 @@ func TestFileNode(t *testing.T) {
 			t.Error("Expected file to exist")
 		}
 
-		if res["content"].(string) != testContent {
-			t.Errorf("Expected content '%s', got '%s'", testContent, res["content"])
+		if res[fixtureContent].(string) != testContent {
+			t.Errorf("Expected content '%s', got '%s'", testContent, res[fixtureContent])
 		}
 	})
 
 	t.Run("read non-existent file", func(t *testing.T) {
 		builder := &FileNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-file",
+			Name: fixtureTestFile,
 			Config: map[string]interface{}{
-				"operation": "read",
-				"path":      "missing.txt",
-				"base_dir":  tempDir,
+				fixtureOperation: fixtureRead,
+				fixturePath:      "missing.txt",
+				fixtureBaseDir:   tempDir,
 			},
 		}
 
@@ -1220,13 +1270,13 @@ func TestFileNode(t *testing.T) {
 	t.Run("write file with create dirs", func(t *testing.T) {
 		builder := &FileNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-file",
+			Name: fixtureTestFile,
 			Config: map[string]interface{}{
-				"operation":   "write",
-				"path":        "output/result.txt",
-				"content":     "Test output",
-				"base_dir":    tempDir,
-				"create_dirs": true,
+				fixtureOperation: "write",
+				fixturePath:      "output/result.txt",
+				fixtureContent:   "Test output",
+				fixtureBaseDir:   tempDir,
+				"create_dirs":    true,
 			},
 		}
 
@@ -1270,12 +1320,12 @@ func TestFileNode(t *testing.T) {
 
 		builder := &FileNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-file",
+			Name: fixtureTestFile,
 			Config: map[string]interface{}{
-				"operation": "append",
-				"path":      "append.txt",
-				"content":   "Line 2\n",
-				"base_dir":  tempDir,
+				fixtureOperation: "append",
+				fixturePath:      "append.txt",
+				fixtureContent:   "Line 2\n",
+				fixtureBaseDir:   tempDir,
 			},
 		}
 
@@ -1318,11 +1368,11 @@ func TestFileNode(t *testing.T) {
 
 		builder := &FileNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-file",
+			Name: fixtureTestFile,
 			Config: map[string]interface{}{
-				"operation": "list",
-				"path":      "list",
-				"base_dir":  tempDir,
+				fixtureOperation: "list",
+				fixturePath:      "list",
+				fixtureBaseDir:   tempDir,
 			},
 		}
 
@@ -1355,11 +1405,11 @@ func TestFileNode(t *testing.T) {
 	t.Run("sandbox path restriction", func(t *testing.T) {
 		builder := &FileNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-file",
+			Name: fixtureTestFile,
 			Config: map[string]interface{}{
-				"operation":      "read",
-				"path":           "../../../etc/passwd",
-				"base_dir":       tempDir,
+				fixtureOperation: fixtureRead,
+				fixturePath:      "../../../etc/passwd",
+				fixtureBaseDir:   tempDir,
 				"allow_absolute": false,
 			},
 		}
@@ -1382,12 +1432,12 @@ func TestFileNode(t *testing.T) {
 	t.Run("template content", func(t *testing.T) {
 		builder := &FileNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-file",
+			Name: fixtureTestFile,
 			Config: map[string]interface{}{
-				"operation": "write",
-				"path":      "template.txt",
-				"content":   "Hello, {{.name}}!",
-				"base_dir":  tempDir,
+				fixtureOperation: "write",
+				fixturePath:      "template.txt",
+				fixtureContent:   "Hello, {{.name}}!",
+				fixtureBaseDir:   tempDir,
 			},
 		}
 
@@ -1396,7 +1446,7 @@ func TestFileNode(t *testing.T) {
 			t.Fatalf("Failed to build file node: %v", err)
 		}
 
-		input := map[string]interface{}{"name": "Alice"}
+		input := map[string]interface{}{fixtureName: fixtureAlice}
 
 		graph := pocket.NewGraph(node, store)
 		_, err = graph.Run(ctx, input)
@@ -1418,9 +1468,9 @@ func TestFileNode(t *testing.T) {
 	t.Run("missing path", func(t *testing.T) {
 		builder := &FileNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-file",
+			Name: fixtureTestFile,
 			Config: map[string]interface{}{
-				"operation": "read",
+				fixtureOperation: fixtureRead,
 			},
 		}
 
@@ -1437,7 +1487,7 @@ func TestFileNode(t *testing.T) {
 		builder := &FileNodeBuilder{}
 		meta := builder.Metadata()
 
-		if meta.Type != "file" {
+		if meta.Type != fixtureFile {
 			t.Errorf("Expected type 'file', got %s", meta.Type)
 		}
 		if meta.Category != "io" {
@@ -1456,10 +1506,10 @@ func TestExecNode(t *testing.T) {
 	t.Run("simple command", func(t *testing.T) {
 		builder := &ExecNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-exec",
+			Name: fixtureTestExec,
 			Config: map[string]interface{}{
-				"command": "echo",
-				"args":    []interface{}{"Hello, World!"},
+				fixtureCommand: schemaEcho,
+				fixtureArgs:    []interface{}{fixtureHelloWorld},
 			},
 		}
 
@@ -1487,7 +1537,7 @@ func TestExecNode(t *testing.T) {
 		if !ok {
 			t.Fatalf("Expected stdout to be string, got %T: %+v", res["stdout"], res)
 		}
-		if !strings.Contains(stdout, "Hello, World!") {
+		if !strings.Contains(stdout, fixtureHelloWorld) {
 			t.Errorf("Expected stdout to contain 'Hello, World!', got: %q", stdout)
 		}
 	})
@@ -1495,11 +1545,11 @@ func TestExecNode(t *testing.T) {
 	t.Run("command with timeout", func(t *testing.T) {
 		builder := &ExecNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-exec",
+			Name: fixtureTestExec,
 			Config: map[string]interface{}{
-				"command": "sh",
-				"args":    []interface{}{"-c", "sleep 10"},
-				"timeout": "500ms",
+				fixtureCommand: "sh",
+				fixtureArgs:    []interface{}{"-c", "sleep 10"},
+				fixtureTimeout: "500ms",
 			},
 		}
 
@@ -1521,11 +1571,11 @@ func TestExecNode(t *testing.T) {
 	t.Run("allowed commands whitelist", func(t *testing.T) {
 		builder := &ExecNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-exec",
+			Name: fixtureTestExec,
 			Config: map[string]interface{}{
-				"command":          "rm",
-				"args":             []interface{}{"-rf", "/tmp/test"},
-				"allowed_commands": []interface{}{"echo", "ls", "cat"},
+				fixtureCommand:     "rm",
+				fixtureArgs:        []interface{}{"-rf", "/tmp/test"},
+				"allowed_commands": []interface{}{schemaEcho, "ls", "cat"},
 			},
 		}
 
@@ -1546,11 +1596,11 @@ func TestExecNode(t *testing.T) {
 	t.Run("allowed command executes", func(t *testing.T) {
 		builder := &ExecNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-exec",
+			Name: fixtureTestExec,
 			Config: map[string]interface{}{
-				"command":          "echo",
-				"args":             []interface{}{"test"},
-				"allowed_commands": []interface{}{"echo", "ls", "cat"},
+				fixtureCommand:     schemaEcho,
+				fixtureArgs:        []interface{}{fixtureTest},
+				"allowed_commands": []interface{}{schemaEcho, "ls", "cat"},
 			},
 		}
 
@@ -1574,10 +1624,10 @@ func TestExecNode(t *testing.T) {
 	t.Run("environment variables", func(t *testing.T) {
 		builder := &ExecNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-exec",
+			Name: fixtureTestExec,
 			Config: map[string]interface{}{
-				"command": "sh",
-				"args":    []interface{}{"-c", "echo $TEST_VAR"},
+				fixtureCommand: "sh",
+				fixtureArgs:    []interface{}{"-c", "echo $TEST_VAR"},
 				"env": map[string]interface{}{
 					"TEST_VAR": "test_value",
 				},
@@ -1605,10 +1655,10 @@ func TestExecNode(t *testing.T) {
 	t.Run("no output capture", func(t *testing.T) {
 		builder := &ExecNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-exec",
+			Name: fixtureTestExec,
 			Config: map[string]interface{}{
-				"command":        "echo",
-				"args":           []interface{}{"test"},
+				fixtureCommand:   schemaEcho,
+				fixtureArgs:      []interface{}{fixtureTest},
 				"capture_output": false,
 			},
 		}
@@ -1656,20 +1706,20 @@ func TestParallelNode(t *testing.T) {
 	t.Run("basic parallel execution", func(t *testing.T) {
 		builder := &ParallelNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-parallel",
+			Name: fixtureTestParallel,
 			Config: map[string]interface{}{
-				"tasks": []interface{}{
+				fixtureTasks: []interface{}{
 					map[string]interface{}{
-						"name":      "task1",
-						"operation": "transform",
+						fixtureName:      fixtureTask1,
+						fixtureOperation: fixtureTransform,
 					},
 					map[string]interface{}{
-						"name":      "task2",
-						"operation": "transform",
+						fixtureName:      fixtureTask2,
+						fixtureOperation: fixtureTransform,
 					},
 					map[string]interface{}{
-						"name":      "task3",
-						"operation": "transform",
+						fixtureName:      fixtureTask3,
+						fixtureOperation: fixtureTransform,
 					},
 				},
 			},
@@ -1703,28 +1753,28 @@ func TestParallelNode(t *testing.T) {
 	t.Run("with concurrency limit", func(t *testing.T) {
 		builder := &ParallelNodeBuilder{Verbose: true}
 		def := &yaml.NodeDefinition{
-			Name: "test-parallel",
+			Name: fixtureTestParallel,
 			Config: map[string]interface{}{
-				"tasks": []interface{}{
+				fixtureTasks: []interface{}{
 					map[string]interface{}{
-						"name":      "task1",
-						"operation": "http_get",
+						fixtureName:      fixtureTask1,
+						fixtureOperation: fixtureHttpGet,
 					},
 					map[string]interface{}{
-						"name":      "task2",
-						"operation": "http_get",
+						fixtureName:      fixtureTask2,
+						fixtureOperation: fixtureHttpGet,
 					},
 					map[string]interface{}{
-						"name":      "task3",
-						"operation": "http_get",
+						fixtureName:      fixtureTask3,
+						fixtureOperation: fixtureHttpGet,
 					},
 					map[string]interface{}{
-						"name":      "task4",
-						"operation": "http_get",
+						fixtureName:      "task4",
+						fixtureOperation: fixtureHttpGet,
 					},
 					map[string]interface{}{
-						"name":      "task5",
-						"operation": "http_get",
+						fixtureName:      "task5",
+						fixtureOperation: fixtureHttpGet,
 					},
 				},
 				"max_concurrency": 2,
@@ -1761,20 +1811,20 @@ func TestParallelNode(t *testing.T) {
 	t.Run("fail fast", func(t *testing.T) {
 		builder := &ParallelNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-parallel",
+			Name: fixtureTestParallel,
 			Config: map[string]interface{}{
-				"tasks": []interface{}{
+				fixtureTasks: []interface{}{
 					map[string]interface{}{
-						"name":      "task1",
-						"operation": "transform",
+						fixtureName:      fixtureTask1,
+						fixtureOperation: fixtureTransform,
 					},
 					map[string]interface{}{
-						"name":      "task2",
-						"operation": "error", // This will fail
+						fixtureName:      fixtureTask2,
+						fixtureOperation: "error", // This will fail
 					},
 					map[string]interface{}{
-						"name":      "task3",
-						"operation": "transform",
+						fixtureName:      fixtureTask3,
+						fixtureOperation: fixtureTransform,
 					},
 				},
 				"fail_fast": true,
@@ -1799,20 +1849,20 @@ func TestParallelNode(t *testing.T) {
 	t.Run("continue on error", func(t *testing.T) {
 		builder := &ParallelNodeBuilder{}
 		def := &yaml.NodeDefinition{
-			Name: "test-parallel",
+			Name: fixtureTestParallel,
 			Config: map[string]interface{}{
-				"tasks": []interface{}{
+				fixtureTasks: []interface{}{
 					map[string]interface{}{
-						"name":      "task1",
-						"operation": "transform",
+						fixtureName:      fixtureTask1,
+						fixtureOperation: fixtureTransform,
 					},
 					map[string]interface{}{
-						"name":      "task2",
-						"operation": "error", // This will fail
+						fixtureName:      fixtureTask2,
+						fixtureOperation: "error", // This will fail
 					},
 					map[string]interface{}{
-						"name":      "task3",
-						"operation": "transform",
+						fixtureName:      fixtureTask3,
+						fixtureOperation: fixtureTransform,
 					},
 				},
 				"fail_fast": false,
@@ -1870,7 +1920,7 @@ func TestLuaNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-lua",
 			Config: map[string]interface{}{
-				"script": `return {result = "hello from lua"}`,
+				fixtureScript: `return {result = "hello from lua"}`,
 			},
 		}
 
@@ -1899,7 +1949,7 @@ func TestLuaNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-lua-transform",
 			Config: map[string]interface{}{
-				"script": `
+				fixtureScript: `
 					local result = {}
 					for k, v in pairs(input) do
 						if type(v) == "number" then
@@ -1919,8 +1969,8 @@ func TestLuaNode(t *testing.T) {
 		}
 
 		input := map[string]interface{}{
-			"value": 21,
-			"name":  "test",
+			fixtureValue: 21,
+			fixtureName:  fixtureTest,
 		}
 
 		graph := pocket.NewGraph(node, store)
@@ -1930,11 +1980,11 @@ func TestLuaNode(t *testing.T) {
 		}
 
 		if resultMap, ok := result.(map[string]interface{}); ok {
-			if resultMap["value"] != 42 {
-				t.Errorf("Expected value to be 42, got %v", resultMap["value"])
+			if resultMap[fixtureValue] != 42 {
+				t.Errorf("Expected value to be 42, got %v", resultMap[fixtureValue])
 			}
-			if resultMap["name"] != "test" {
-				t.Errorf("Expected name to be 'test', got %v", resultMap["name"])
+			if resultMap[fixtureName] != fixtureTest {
+				t.Errorf("Expected name to be 'test', got %v", resultMap[fixtureName])
 			}
 		} else {
 			t.Errorf("Expected result to be a map, got %T", result)
@@ -1946,7 +1996,7 @@ func TestLuaNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-lua-json",
 			Config: map[string]interface{}{
-				"script": `
+				fixtureScript: `
 					-- Test JSON encoding
 					local data = {name = "test", value = 42}
 					local json_str = json_encode(data)
@@ -1976,18 +2026,18 @@ func TestLuaNode(t *testing.T) {
 		if resultMap, ok := result.(map[string]interface{}); ok {
 			// Check encoded JSON
 			if encoded, ok := resultMap["encoded"].(string); ok {
-				if !strings.Contains(encoded, "test") || !strings.Contains(encoded, "42") {
+				if !strings.Contains(encoded, fixtureTest) || !strings.Contains(encoded, "42") {
 					t.Errorf("JSON encoding failed: %s", encoded)
 				}
 			}
 
 			// Check decoded data
 			if decoded, ok := resultMap["decoded"].(map[string]interface{}); ok {
-				if decoded["name"] != "test" {
-					t.Errorf("JSON decoding failed for name: %v", decoded["name"])
+				if decoded[fixtureName] != fixtureTest {
+					t.Errorf("JSON decoding failed for name: %v", decoded[fixtureName])
 				}
 				// JSON numbers could be int or float64 depending on how Lua returns them
-				switch v := decoded["value"].(type) {
+				switch v := decoded[fixtureValue].(type) {
 				case float64:
 					if v != 42 {
 						t.Errorf("JSON decoding failed for value: %v", v)
@@ -2008,7 +2058,7 @@ func TestLuaNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-lua-strings",
 			Config: map[string]interface{}{
-				"script": `
+				fixtureScript: `
 					local text = "  hello world  "
 					return {
 						trimmed = str_trim(text),
@@ -2054,7 +2104,7 @@ func TestLuaNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-lua-sandbox",
 			Config: map[string]interface{}{
-				"script": `
+				fixtureScript: `
 					-- These should all be nil in sandbox mode
 					local dangerous = {
 						io = io,
@@ -2102,7 +2152,7 @@ func TestLuaNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-lua-no-sandbox",
 			Config: map[string]interface{}{
-				"script": `
+				fixtureScript: `
 					-- os should be available when sandbox is disabled
 					return {has_os = os ~= nil}
 				`,
@@ -2133,12 +2183,12 @@ func TestLuaNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-lua-timeout",
 			Config: map[string]interface{}{
-				"script": `
+				fixtureScript: `
 					-- Infinite loop
 					while true do
 					end
 				`,
-				"timeout": "100ms",
+				fixtureTimeout: "100ms",
 			},
 		}
 
@@ -2152,7 +2202,7 @@ func TestLuaNode(t *testing.T) {
 		if err == nil {
 			t.Error("Expected timeout error")
 		}
-		if !strings.Contains(err.Error(), "timeout") {
+		if !strings.Contains(err.Error(), fixtureTimeout) {
 			t.Errorf("Expected timeout error, got: %v", err)
 		}
 	})
@@ -2181,7 +2231,7 @@ func TestLuaNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-lua-file",
 			Config: map[string]interface{}{
-				"file": tmpFile.Name(),
+				fixtureFile: tmpFile.Name(),
 			},
 		}
 
@@ -2197,10 +2247,10 @@ func TestLuaNode(t *testing.T) {
 		}
 
 		if resultMap, ok := result.(map[string]interface{}); ok {
-			if resultMap["message"] != "loaded from file" {
-				t.Errorf("Expected message 'loaded from file', got %v", resultMap["message"])
+			if resultMap[fixtureMessage] != "loaded from file" {
+				t.Errorf("Expected message 'loaded from file', got %v", resultMap[fixtureMessage])
 			}
-			if resultMap["input_type"] != "string" {
+			if resultMap["input_type"] != fixtureString {
 				t.Errorf("Expected input_type 'string', got %v", resultMap["input_type"])
 			}
 		}
@@ -2222,8 +2272,8 @@ func TestLuaNode(t *testing.T) {
 
 		// Both script and file
 		def.Config = map[string]interface{}{
-			"script": "return 1",
-			"file":   "test.lua",
+			fixtureScript: "return 1",
+			fixtureFile:   "test.lua",
 		}
 
 		_, err = builder.Build(def)
@@ -2237,7 +2287,7 @@ func TestLuaNode(t *testing.T) {
 		def := &yaml.NodeDefinition{
 			Name: "test-lua-complex",
 			Config: map[string]interface{}{
-				"script": `
+				fixtureScript: `
 					-- Work with nested data
 					local result = {
 						users = {},
@@ -2265,8 +2315,8 @@ func TestLuaNode(t *testing.T) {
 
 		input := map[string]interface{}{
 			"users": []interface{}{
-				map[string]interface{}{"id": 1, "name": "alice", "score": 10},
-				map[string]interface{}{"id": 2, "name": "bob", "score": 20},
+				map[string]interface{}{"id": 1, fixtureName: "alice", fixtureScore: 10},
+				map[string]interface{}{"id": 2, fixtureName: "bob", fixtureScore: 20},
 			},
 		}
 
@@ -2287,11 +2337,11 @@ func TestLuaNode(t *testing.T) {
 				}
 
 				if user0, ok := users[0].(map[string]interface{}); ok {
-					if user0["name"] != "ALICE" {
-						t.Errorf("Expected name ALICE, got %v", user0["name"])
+					if user0[fixtureName] != "ALICE" {
+						t.Errorf("Expected name ALICE, got %v", user0[fixtureName])
 					}
-					if user0["score"] != 20 {
-						t.Errorf("Expected score 20, got %v", user0["score"])
+					if user0[fixtureScore] != 20 {
+						t.Errorf("Expected score 20, got %v", user0[fixtureScore])
 					}
 				}
 			}

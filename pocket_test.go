@@ -12,6 +12,10 @@ import (
 )
 
 const (
+	fixtureProcessed = "processed"
+)
+
+const (
 	testResult = "result"
 )
 
@@ -115,7 +119,7 @@ func TestNodeConnections(t *testing.T) {
 	start := pocket.NewNode[any, any]("start",
 		pocket.Steps{
 			Exec: func(ctx context.Context, input any) (any, error) {
-				return "processed", nil
+				return fixtureProcessed, nil
 			},
 			Post: func(ctx context.Context, store pocket.StoreWriter, input, prep, result any) (any, string, error) {
 				return result, "next", nil
@@ -181,7 +185,7 @@ func TestGraphExecution(t *testing.T) {
 				store := pocket.NewStore()
 				return pocket.NewGraph(node, store), store
 			},
-			input: "test",
+			input: testValue,
 			want:  testResult,
 		},
 		{
@@ -239,7 +243,7 @@ func TestGraphExecution(t *testing.T) {
 				store := pocket.NewStore()
 				return pocket.NewGraph(node, store), store
 			},
-			input:   "test",
+			input:   testValue,
 			wantErr: errors.New("node error: exec failed: process error"),
 		},
 		{
@@ -248,7 +252,7 @@ func TestGraphExecution(t *testing.T) {
 				store := pocket.NewStore()
 				return pocket.NewGraph(nil, store), store
 			},
-			input:   "test",
+			input:   testValue,
 			wantErr: pocket.ErrNoStartNode,
 		},
 		{
@@ -264,7 +268,7 @@ func TestGraphExecution(t *testing.T) {
 				store := pocket.NewStore()
 				return pocket.NewGraph(node, store), store
 			},
-			input:   "test",
+			input:   testValue,
 			wantErr: errors.New("node prep-error: prep failed: prep failed"),
 		},
 		{
@@ -273,7 +277,7 @@ func TestGraphExecution(t *testing.T) {
 				node := pocket.NewNode[any, any]("post-error",
 					pocket.Steps{
 						Exec: func(ctx context.Context, input any) (any, error) {
-							return "result", nil
+							return testResult, nil
 						},
 						Post: func(ctx context.Context, store pocket.StoreWriter, input, prep, result any) (any, string, error) {
 							return nil, "", errors.New("post failed")
@@ -283,7 +287,7 @@ func TestGraphExecution(t *testing.T) {
 				store := pocket.NewStore()
 				return pocket.NewGraph(node, store), store
 			},
-			input:   "test",
+			input:   testValue,
 			wantErr: errors.New("node post-error: post failed: post failed"),
 		},
 	}
@@ -368,19 +372,19 @@ func TestStore(t *testing.T) {
 			name: "scoped store",
 			op: func() {
 				userStore := store.Scope("user")
-				userStore.Set(ctx, "123", "Alice")
+				userStore.Set(ctx, "123", testUserName)
 			},
 			check: func(t *testing.T) {
 				// Should be accessible via scoped store
 				userStore := store.Scope("user")
 				val, ok := userStore.Get(ctx, "123")
-				if !ok || val != "Alice" {
+				if !ok || val != testUserName {
 					t.Errorf("Scoped Get(123) = %v, %v; want Alice, true", val, ok)
 				}
 
 				// Should be accessible via main store with prefix
 				val2, ok := store.Get(ctx, "user:123")
-				if !ok || val2 != "Alice" {
+				if !ok || val2 != testUserName {
 					t.Errorf("Get(user:123) = %v, %v; want Alice, true", val2, ok)
 				}
 			},
@@ -574,7 +578,7 @@ func TestTypedNode(t *testing.T) {
 	store := pocket.NewStore()
 	graph := pocket.NewGraph(node, store)
 
-	result, err := graph.Run(context.Background(), User{Name: "Alice"})
+	result, err := graph.Run(context.Background(), User{Name: testUserName})
 	if err != nil {
 		t.Fatalf("Run() error = %v", err)
 	}
@@ -607,7 +611,7 @@ func TestValidateGraph(t *testing.T) {
 				node1 := pocket.NewNode[Input, Output]("node1",
 					pocket.Steps{
 						Exec: func(ctx context.Context, input any) (any, error) {
-							return Output{Result: "processed"}, nil
+							return Output{Result: fixtureProcessed}, nil
 						},
 					},
 				)
@@ -632,7 +636,7 @@ func TestValidateGraph(t *testing.T) {
 				node1 := pocket.NewNode[Input, Output]("node1",
 					pocket.Steps{
 						Exec: func(ctx context.Context, input any) (any, error) {
-							return Output{Result: "processed"}, nil
+							return Output{Result: fixtureProcessed}, nil
 						},
 					},
 				)
@@ -659,7 +663,7 @@ func TestValidateGraph(t *testing.T) {
 				typedNode := pocket.NewNode[Input, Output]("typed",
 					pocket.Steps{
 						Exec: func(ctx context.Context, input any) (any, error) {
-							return Output{Result: "processed"}, nil
+							return Output{Result: fixtureProcessed}, nil
 						},
 					},
 				)
@@ -684,7 +688,7 @@ func TestValidateGraph(t *testing.T) {
 				node1 := pocket.NewNode[Input, Output]("node1",
 					pocket.Steps{
 						Exec: func(ctx context.Context, input any) (any, error) {
-							return Output{Result: "processed"}, nil
+							return Output{Result: fixtureProcessed}, nil
 						},
 						Post: func(ctx context.Context, store pocket.StoreWriter, input, prep, result any) (any, string, error) {
 							return result, defaultRoute, nil
@@ -719,7 +723,7 @@ func TestValidateGraph(t *testing.T) {
 				node1 := pocket.NewNode[any, any]("producer",
 					pocket.Steps{
 						Exec: func(ctx context.Context, input any) (any, error) {
-							return struct{ Value string }{Value: "test"}, nil
+							return struct{ Value string }{Value: testValue}, nil
 						},
 					},
 				)

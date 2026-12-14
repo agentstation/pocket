@@ -10,6 +10,10 @@ import (
 	"github.com/agentstation/pocket"
 )
 
+const (
+	fieldUtility = "utility"
+)
+
 // Registry manages node type registration and creation.
 type Registry struct {
 	mu        sync.RWMutex
@@ -267,7 +271,7 @@ func RegisterCommonTypes(registry *Registry) {
 		},
 		&Metadata{
 			Description: "Transforms input data",
-			Tags:        []string{"utility", "data"},
+			Tags:        []string{fieldUtility, "data"},
 			ConfigSchema: map[string]ConfigField{
 				"function": {
 					Name:        "function",
@@ -298,7 +302,7 @@ func RegisterCommonTypes(registry *Registry) {
 		},
 		&Metadata{
 			Description: "Filters data based on predicate",
-			Tags:        []string{"utility", "control"},
+			Tags:        []string{fieldUtility, "control"},
 			ConfigSchema: map[string]ConfigField{
 				"predicate": {
 					Name:        "predicate",
@@ -331,7 +335,7 @@ func RegisterCommonTypes(registry *Registry) {
 		},
 		&Metadata{
 			Description: "Delays execution",
-			Tags:        []string{"utility", "timing"},
+			Tags:        []string{fieldUtility, "timing"},
 			ConfigSchema: map[string]ConfigField{
 				"duration": {
 					Name:        "duration",
@@ -361,7 +365,7 @@ func RegisterCommonTypes(registry *Registry) {
 		},
 		&Metadata{
 			Description: "Logs data",
-			Tags:        []string{"utility", "debugging"},
+			Tags:        []string{fieldUtility, "debugging"},
 			ConfigSchema: map[string]ConfigField{
 				"level": {
 					Name:        "level",

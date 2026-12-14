@@ -103,7 +103,7 @@ func TestNodeOptions(t *testing.T) {
 	store := pocket.NewStore()
 
 	t.Run("WithExec provides compile-time type safety", func(t *testing.T) {
-		node := pocket.NewNode[TestInput, TestOutput]("test",
+		node := pocket.NewNode[TestInput, TestOutput](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					// Type assertion needed for untyped function
@@ -114,7 +114,7 @@ func TestNodeOptions(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		result, err := graph.Run(ctx, TestInput{Value: "test"})
+		result, err := graph.Run(ctx, TestInput{Value: testValue})
 		if err != nil {
 			t.Fatalf("Unexpected error: %v", err)
 		}
@@ -130,7 +130,7 @@ func TestNodeOptions(t *testing.T) {
 
 	t.Run("WithPrep handles prep step with type safety", func(t *testing.T) {
 		var prepCalled bool
-		node := pocket.NewNode[TestInput, TestOutput]("test",
+		node := pocket.NewNode[TestInput, TestOutput](testValue,
 			pocket.Steps{
 				Prep: func(ctx context.Context, store pocket.StoreReader, input any) (any, error) {
 					prepCalled = true
@@ -163,7 +163,7 @@ func TestNodeOptions(t *testing.T) {
 	})
 
 	t.Run("WithPost handles routing with type safety", func(t *testing.T) {
-		node := pocket.NewNode[TestInput, TestOutput]("test",
+		node := pocket.NewNode[TestInput, TestOutput](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					typedInput := input.(TestInput)
@@ -181,7 +181,7 @@ func TestNodeOptions(t *testing.T) {
 
 		// Test nodes should still work without full routing setup
 		graph := pocket.NewGraph(node, store)
-		_, err := graph.Run(ctx, TestInput{Value: "test"})
+		_, err := graph.Run(ctx, TestInput{Value: testValue})
 		if err != nil {
 			t.Fatalf("Unexpected error: %v", err)
 		}
@@ -191,7 +191,7 @@ func TestNodeOptions(t *testing.T) {
 		execError := errors.New("exec failed")
 		fallbackCalled := false
 
-		node := pocket.NewNode[TestInput, TestOutput]("test",
+		node := pocket.NewNode[TestInput, TestOutput](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					return TestOutput{}, execError
@@ -210,7 +210,7 @@ func TestNodeOptions(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		result, err := graph.Run(ctx, TestInput{Value: "test"})
+		result, err := graph.Run(ctx, TestInput{Value: testValue})
 		if err != nil {
 			t.Fatalf("Expected fallback to handle error, got: %v", err)
 		}
@@ -229,10 +229,10 @@ func TestNodeOptions(t *testing.T) {
 		successCalled := false
 		var capturedOutput TestOutput
 
-		node := pocket.NewNode[TestInput, TestOutput]("test",
+		node := pocket.NewNode[TestInput, TestOutput](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
-					return TestOutput{Result: "success"}, nil
+					return TestOutput{Result: successResult}, nil
 				},
 			},
 			pocket.WithOnSuccess(func(ctx context.Context, store pocket.StoreWriter, output TestOutput) {
@@ -242,7 +242,7 @@ func TestNodeOptions(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		_, err := graph.Run(ctx, TestInput{Value: "test"})
+		_, err := graph.Run(ctx, TestInput{Value: testValue})
 		if err != nil {
 			t.Fatalf("Unexpected error: %v", err)
 		}
@@ -250,7 +250,7 @@ func TestNodeOptions(t *testing.T) {
 		if !successCalled {
 			t.Error("OnSuccess was not called")
 		}
-		if capturedOutput.Result != "success" {
+		if capturedOutput.Result != successResult {
 			t.Errorf("Wrong output in OnSuccess: %v", capturedOutput)
 		}
 	})
@@ -262,7 +262,7 @@ func TestRuntimeTypeSafety(t *testing.T) {
 	store := pocket.NewStore()
 
 	t.Run("typed node with untyped WithExec wraps for type safety", func(t *testing.T) {
-		node := pocket.NewNode[TestInput, TestOutput]("test",
+		node := pocket.NewNode[TestInput, TestOutput](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					// Even with untyped WithExec, typed nodes ensure type safety
@@ -275,7 +275,7 @@ func TestRuntimeTypeSafety(t *testing.T) {
 		graph := pocket.NewGraph(node, store)
 
 		// Correct type works
-		result, err := graph.Run(ctx, TestInput{Value: "test"})
+		result, err := graph.Run(ctx, TestInput{Value: testValue})
 		if err != nil {
 			t.Fatalf("Unexpected error: %v", err)
 		}
@@ -294,7 +294,7 @@ func TestRuntimeTypeSafety(t *testing.T) {
 	})
 
 	t.Run("mixed typed and regular options", func(t *testing.T) {
-		node := pocket.NewNode[TestInput, TestOutput]("test",
+		node := pocket.NewNode[TestInput, TestOutput](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					typedInput := input.(TestInput)
@@ -307,7 +307,7 @@ func TestRuntimeTypeSafety(t *testing.T) {
 		)
 
 		// Verify options were applied
-		if node.Name() != "test" {
+		if node.Name() != testValue {
 			t.Errorf("Wrong node name: %v", node.Name())
 		}
 	})
@@ -409,7 +409,7 @@ func TestNewAPIUsagePatterns(t *testing.T) {
 
 	t.Run("strongly typed nodes with unified API", func(t *testing.T) {
 		// All options work seamlessly with typed nodes
-		node := pocket.NewNode[TestInput, TestOutput]("test",
+		node := pocket.NewNode[TestInput, TestOutput](testValue,
 			pocket.Steps{
 				Prep: func(ctx context.Context, store pocket.StoreReader, input any) (any, error) {
 					typedInput := input.(TestInput)
@@ -434,7 +434,7 @@ func TestNewAPIUsagePatterns(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		result, err := graph.Run(ctx, TestInput{Value: "test"})
+		result, err := graph.Run(ctx, TestInput{Value: testValue})
 		if err != nil {
 			t.Fatalf("Unexpected error: %v", err)
 		}
@@ -492,7 +492,7 @@ func TestAutoTypeWrapping(t *testing.T) {
 
 	t.Run("untyped WithExec gets wrapped for typed nodes", func(t *testing.T) {
 		execCalled := false
-		node := pocket.NewNode[TestInput, TestOutput]("test",
+		node := pocket.NewNode[TestInput, TestOutput](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					execCalled = true
@@ -507,7 +507,7 @@ func TestAutoTypeWrapping(t *testing.T) {
 		)
 
 		graph := pocket.NewGraph(node, store)
-		result, err := graph.Run(ctx, TestInput{Value: "test"})
+		result, err := graph.Run(ctx, TestInput{Value: testValue})
 		if err != nil {
 			t.Fatalf("Unexpected error: %v", err)
 		}

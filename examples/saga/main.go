@@ -15,6 +15,12 @@ import (
 	"github.com/agentstation/pocket"
 )
 
+const (
+	keyNeedsInit = "needsInit"
+	keyOrder     = "order"
+	keyPending   = "pending"
+)
+
 // Order represents our domain object.
 type Order struct {
 	ID         string
@@ -66,14 +72,14 @@ func main() {
 			}
 
 			return map[string]interface{}{
-				"order":     order,
-				"inventory": inventory,
-				"needsInit": !exists,
+				keyOrder:     order,
+				"inventory":  inventory,
+				keyNeedsInit: !exists,
 			}, nil
 		},
 		Exec: func(ctx context.Context, prepData any) (any, error) {
 			data := prepData.(map[string]interface{})
-			o := data["order"].(*Order)
+			o := data[keyOrder].(*Order)
 			fmt.Printf("Reserving inventory for order %s...\n", o.ID)
 
 			// Simulate potential failure
@@ -83,20 +89,20 @@ func main() {
 
 			// Prepare reservation data for post step
 			return map[string]interface{}{
-				"order":          o,
+				keyOrder:         o,
 				"reservationKey": fmt.Sprintf("reservation:%s", o.ID),
 				"items":          o.Items,
 				"inventory":      data["inventory"],
-				"needsInit":      data["needsInit"],
+				keyNeedsInit:     data[keyNeedsInit],
 			}, nil
 		},
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, prepData, result any) (any, string, error) {
 			// Extract exec result
 			execResult := result.(map[string]interface{})
-			o := execResult["order"].(*Order)
+			o := execResult[keyOrder].(*Order)
 
 			// Initialize inventory if needed
-			if execResult["needsInit"].(bool) {
+			if execResult[keyNeedsInit].(bool) {
 				if err := store.Set(ctx, "inventory", execResult["inventory"]); err != nil {
 					return nil, "", fmt.Errorf("failed to store inventory: %w", err)
 				}
@@ -135,13 +141,13 @@ func main() {
 			_, exists := store.Get(ctx, "payment_service_available")
 
 			return map[string]interface{}{
-				"order":     order,
-				"needsInit": !exists,
+				keyOrder:     order,
+				keyNeedsInit: !exists,
 			}, nil
 		},
 		Exec: func(ctx context.Context, prepData any) (any, error) {
 			data := prepData.(map[string]interface{})
-			o := data["order"].(*Order)
+			o := data[keyOrder].(*Order)
 			fmt.Printf("Charging payment of $%.2f for order %s...\n", o.Amount, o.ID)
 
 			// Simulate potential failure
@@ -151,19 +157,19 @@ func main() {
 
 			// Prepare payment data for post step
 			return map[string]interface{}{
-				"order":      o,
+				keyOrder:     o,
 				"paymentKey": fmt.Sprintf("payment:%s", o.ID),
 				"amount":     o.Amount,
-				"needsInit":  data["needsInit"],
+				keyNeedsInit: data[keyNeedsInit],
 			}, nil
 		},
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, prepData, result any) (any, string, error) {
 			// Extract exec result
 			execResult := result.(map[string]interface{})
-			o := execResult["order"].(*Order)
+			o := execResult[keyOrder].(*Order)
 
 			// Initialize payment service if needed
-			if execResult["needsInit"].(bool) {
+			if execResult[keyNeedsInit].(bool) {
 				if err := store.Set(ctx, "payment_service_available", true); err != nil {
 					return nil, "", fmt.Errorf("failed to initialize payment service: %w", err)
 				}
@@ -213,7 +219,7 @@ func main() {
 			shipmentID := fmt.Sprintf("SHIP-%s-%d", o.ID, time.Now().Unix())
 
 			return map[string]interface{}{
-				"order":       o,
+				keyOrder:      o,
 				"shipmentKey": fmt.Sprintf("shipment:%s", o.ID),
 				"shipmentID":  shipmentID,
 			}, nil
@@ -221,7 +227,7 @@ func main() {
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, order, result any) (any, string, error) {
 			// Extract exec result
 			execResult := result.(map[string]interface{})
-			o := execResult["order"].(*Order)
+			o := execResult[keyOrder].(*Order)
 
 			// Store shipment
 			if err := store.Set(ctx, execResult["shipmentKey"].(string), execResult["shipmentID"]); err != nil {
@@ -248,19 +254,19 @@ func main() {
 			shipmentID, _ := store.Get(ctx, fmt.Sprintf("shipment:%s", order.ID))
 
 			return map[string]interface{}{
-				"order":      order,
+				keyOrder:     order,
 				"shipmentID": shipmentID,
 			}, nil
 		},
 		Exec: func(ctx context.Context, data any) (any, error) {
 			d := data.(map[string]interface{})
-			order := d["order"].(*Order)
+			order := d[keyOrder].(*Order)
 
 			fmt.Printf("Sending confirmation email for order %s...\n", order.ID)
 
 			// Prepare confirmation data for post step
 			return map[string]interface{}{
-				"order":            order,
+				keyOrder:           order,
 				"confirmationKey":  fmt.Sprintf("confirmation:%s", order.ID),
 				"confirmationTime": time.Now(),
 			}, nil
@@ -268,7 +274,7 @@ func main() {
 		Post: func(ctx context.Context, store pocket.StoreWriter, input, data, result any) (any, string, error) {
 			// Extract exec result
 			execResult := result.(map[string]interface{})
-			o := execResult["order"].(*Order)
+			o := execResult[keyOrder].(*Order)
 			o.Status = "completed"
 
 			// Record confirmation
@@ -309,13 +315,13 @@ func main() {
 			txState := state.(*TransactionState)
 
 			return map[string]interface{}{
-				"order":   order,
+				keyOrder:  order,
 				"txState": txState,
 			}, nil
 		},
 		Exec: func(ctx context.Context, data any) (any, error) {
 			d := data.(map[string]interface{})
-			order := d["order"].(*Order)
+			order := d[keyOrder].(*Order)
 			txState := d["txState"].(*TransactionState)
 
 			fmt.Println("\n🔄 Starting compensation...")
@@ -384,7 +390,7 @@ func main() {
 		Exec: func(ctx context.Context, errData any) (any, error) {
 			data := errData.(map[string]interface{})
 			err := data["error"].(error)
-			order := data["order"].(*Order)
+			order := data[keyOrder].(*Order)
 
 			fmt.Printf("\n❌ Error: %v\n", err)
 
@@ -412,21 +418,21 @@ func main() {
 			CustomerID: "CUST-123",
 			Amount:     99.99,
 			Items:      []string{"item-1", "item-2"},
-			Status:     "pending",
+			Status:     keyPending,
 		},
 		{
 			ID:         "ORD-002",
 			CustomerID: "CUST-456",
 			Amount:     149.99,
 			Items:      []string{"item-3"},
-			Status:     "pending",
+			Status:     keyPending,
 		},
 		{
 			ID:         "ORD-003",
 			CustomerID: "CUST-789",
 			Amount:     299.99,
 			Items:      []string{"item-4", "item-5", "item-6"},
-			Status:     "pending",
+			Status:     keyPending,
 		},
 	}
 
@@ -448,8 +454,8 @@ func main() {
 		if err != nil {
 			// Handle error by triggering compensation
 			errorData := map[string]interface{}{
-				"error": err,
-				"order": order,
+				"error":  err,
+				keyOrder: order,
 			}
 
 			errorGraph := pocket.NewGraph(errorHandler, store)

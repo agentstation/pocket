@@ -11,6 +11,17 @@ import (
 	"github.com/agentstation/pocket/plugins"
 )
 
+const (
+	fixtureNodeDescription = "Test node"
+	fixturePluginWasm      = "plugin.wasm"
+	fixtureTest            = "test"
+	fixtureTestNode        = "test-node"
+	fixtureTestPlugin      = "test-plugin"
+	fixtureTitle           = "Test"
+	fixtureVersion         = "1.0.0"
+	fixtureWasm            = "wasm"
+)
+
 func TestDefaultPluginPaths(t *testing.T) {
 	paths := DefaultPluginPaths()
 
@@ -51,15 +62,15 @@ func TestDiscover(t *testing.T) {
 	// Create valid manifest for plugin1
 	manifest1 := plugins.Metadata{
 		Name:        "test-plugin-1",
-		Version:     "1.0.0",
+		Version:     fixtureVersion,
 		Description: "Test plugin 1",
-		Author:      "Test",
-		Runtime:     "wasm",
-		Binary:      "plugin.wasm",
+		Author:      fixtureTitle,
+		Runtime:     fixtureWasm,
+		Binary:      fixturePluginWasm,
 		Nodes: []plugins.NodeDefinition{
 			{
 				Type:        "test-node-1",
-				Category:    "test",
+				Category:    fixtureTest,
 				Description: "Test node 1",
 			},
 		},
@@ -112,16 +123,16 @@ func TestLoad(t *testing.T) {
 	// Create test manifest
 	manifest := plugins.Metadata{
 		Name:        "load-test-plugin",
-		Version:     "1.0.0",
+		Version:     fixtureVersion,
 		Description: "Plugin for load testing",
-		Author:      "Test",
-		Runtime:     "wasm",
+		Author:      fixtureTitle,
+		Runtime:     fixtureWasm,
 		Binary:      "test.wasm",
 		Nodes: []plugins.NodeDefinition{
 			{
-				Type:        "test-node",
-				Category:    "test",
-				Description: "Test node",
+				Type:        fixtureTestNode,
+				Category:    fixtureTest,
+				Description: fixtureNodeDescription,
 			},
 		},
 	}
@@ -190,15 +201,15 @@ func TestValidateMetadata(t *testing.T) {
 		{
 			name: "valid metadata",
 			metadata: plugins.Metadata{
-				Name:    "test-plugin",
-				Version: "1.0.0",
-				Runtime: "wasm",
-				Binary:  "plugin.wasm",
+				Name:    fixtureTestPlugin,
+				Version: fixtureVersion,
+				Runtime: fixtureWasm,
+				Binary:  fixturePluginWasm,
 				Nodes: []plugins.NodeDefinition{
 					{
-						Type:        "test-node",
-						Category:    "test",
-						Description: "Test node",
+						Type:        fixtureTestNode,
+						Category:    fixtureTest,
+						Description: fixtureNodeDescription,
 					},
 				},
 			},
@@ -207,14 +218,14 @@ func TestValidateMetadata(t *testing.T) {
 		{
 			name: "missing name",
 			metadata: plugins.Metadata{
-				Version: "1.0.0",
-				Runtime: "wasm",
-				Binary:  "plugin.wasm",
+				Version: fixtureVersion,
+				Runtime: fixtureWasm,
+				Binary:  fixturePluginWasm,
 				Nodes: []plugins.NodeDefinition{
 					{
-						Type:        "test-node",
-						Category:    "test",
-						Description: "Test node",
+						Type:        fixtureTestNode,
+						Category:    fixtureTest,
+						Description: fixtureNodeDescription,
 					},
 				},
 			},
@@ -224,14 +235,14 @@ func TestValidateMetadata(t *testing.T) {
 		{
 			name: "missing version",
 			metadata: plugins.Metadata{
-				Name:    "test-plugin",
-				Runtime: "wasm",
-				Binary:  "plugin.wasm",
+				Name:    fixtureTestPlugin,
+				Runtime: fixtureWasm,
+				Binary:  fixturePluginWasm,
 				Nodes: []plugins.NodeDefinition{
 					{
-						Type:        "test-node",
-						Category:    "test",
-						Description: "Test node",
+						Type:        fixtureTestNode,
+						Category:    fixtureTest,
+						Description: fixtureNodeDescription,
 					},
 				},
 			},
@@ -241,14 +252,14 @@ func TestValidateMetadata(t *testing.T) {
 		{
 			name: "missing runtime",
 			metadata: plugins.Metadata{
-				Name:    "test-plugin",
-				Version: "1.0.0",
-				Binary:  "plugin.wasm",
+				Name:    fixtureTestPlugin,
+				Version: fixtureVersion,
+				Binary:  fixturePluginWasm,
 				Nodes: []plugins.NodeDefinition{
 					{
-						Type:        "test-node",
-						Category:    "test",
-						Description: "Test node",
+						Type:        fixtureTestNode,
+						Category:    fixtureTest,
+						Description: fixtureNodeDescription,
 					},
 				},
 			},
@@ -258,14 +269,14 @@ func TestValidateMetadata(t *testing.T) {
 		{
 			name: "missing binary",
 			metadata: plugins.Metadata{
-				Name:    "test-plugin",
-				Version: "1.0.0",
-				Runtime: "wasm",
+				Name:    fixtureTestPlugin,
+				Version: fixtureVersion,
+				Runtime: fixtureWasm,
 				Nodes: []plugins.NodeDefinition{
 					{
-						Type:        "test-node",
-						Category:    "test",
-						Description: "Test node",
+						Type:        fixtureTestNode,
+						Category:    fixtureTest,
+						Description: fixtureNodeDescription,
 					},
 				},
 			},
@@ -275,10 +286,10 @@ func TestValidateMetadata(t *testing.T) {
 		{
 			name: "no nodes",
 			metadata: plugins.Metadata{
-				Name:    "test-plugin",
-				Version: "1.0.0",
-				Runtime: "wasm",
-				Binary:  "plugin.wasm",
+				Name:    fixtureTestPlugin,
+				Version: fixtureVersion,
+				Runtime: fixtureWasm,
+				Binary:  fixturePluginWasm,
 				Nodes:   []plugins.NodeDefinition{},
 			},
 			wantErr: true,
@@ -287,14 +298,14 @@ func TestValidateMetadata(t *testing.T) {
 		{
 			name: "node missing type",
 			metadata: plugins.Metadata{
-				Name:    "test-plugin",
-				Version: "1.0.0",
-				Runtime: "wasm",
-				Binary:  "plugin.wasm",
+				Name:    fixtureTestPlugin,
+				Version: fixtureVersion,
+				Runtime: fixtureWasm,
+				Binary:  fixturePluginWasm,
 				Nodes: []plugins.NodeDefinition{
 					{
-						Category:    "test",
-						Description: "Test node",
+						Category:    fixtureTest,
+						Description: fixtureNodeDescription,
 					},
 				},
 			},
@@ -304,14 +315,14 @@ func TestValidateMetadata(t *testing.T) {
 		{
 			name: "node missing category",
 			metadata: plugins.Metadata{
-				Name:    "test-plugin",
-				Version: "1.0.0",
-				Runtime: "wasm",
-				Binary:  "plugin.wasm",
+				Name:    fixtureTestPlugin,
+				Version: fixtureVersion,
+				Runtime: fixtureWasm,
+				Binary:  fixturePluginWasm,
 				Nodes: []plugins.NodeDefinition{
 					{
-						Type:        "test-node",
-						Description: "Test node",
+						Type:        fixtureTestNode,
+						Description: fixtureNodeDescription,
 					},
 				},
 			},
@@ -321,14 +332,14 @@ func TestValidateMetadata(t *testing.T) {
 		{
 			name: "node missing description",
 			metadata: plugins.Metadata{
-				Name:    "test-plugin",
-				Version: "1.0.0",
-				Runtime: "wasm",
-				Binary:  "plugin.wasm",
+				Name:    fixtureTestPlugin,
+				Version: fixtureVersion,
+				Runtime: fixtureWasm,
+				Binary:  fixturePluginWasm,
 				Nodes: []plugins.NodeDefinition{
 					{
-						Type:     "test-node",
-						Category: "test",
+						Type:     fixtureTestNode,
+						Category: fixtureTest,
 					},
 				},
 			},
@@ -360,15 +371,15 @@ func TestLoadManifest(t *testing.T) {
 	// Test YAML manifest
 	yamlManifest := plugins.Metadata{
 		Name:        "yaml-plugin",
-		Version:     "1.0.0",
+		Version:     fixtureVersion,
 		Description: "YAML test plugin",
-		Runtime:     "wasm",
-		Binary:      "plugin.wasm",
+		Runtime:     fixtureWasm,
+		Binary:      fixturePluginWasm,
 		Nodes: []plugins.NodeDefinition{
 			{
-				Type:        "test",
-				Category:    "test",
-				Description: "Test node",
+				Type:        fixtureTest,
+				Category:    fixtureTest,
+				Description: fixtureNodeDescription,
 			},
 		},
 	}
@@ -393,7 +404,7 @@ func TestLoadManifest(t *testing.T) {
 	}
 
 	// Check that binary path was resolved to absolute
-	expectedBinary := filepath.Join(tmpDir, "plugin.wasm")
+	expectedBinary := filepath.Join(tmpDir, fixturePluginWasm)
 	if loaded.Binary != expectedBinary {
 		t.Errorf("Expected binary path %s, got %s", expectedBinary, loaded.Binary)
 	}
@@ -405,14 +416,14 @@ func TestUnsupportedRuntime(t *testing.T) {
 
 	metadata := plugins.Metadata{
 		Name:    "unsupported-plugin",
-		Version: "1.0.0",
+		Version: fixtureVersion,
 		Runtime: "python", // Unsupported runtime
 		Binary:  "plugin.py",
 		Nodes: []plugins.NodeDefinition{
 			{
-				Type:        "test",
-				Category:    "test",
-				Description: "Test",
+				Type:        fixtureTest,
+				Category:    fixtureTest,
+				Description: fixtureTitle,
 			},
 		},
 	}

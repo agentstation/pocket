@@ -11,6 +11,12 @@ import (
 	"github.com/agentstation/pocket/nodes"
 )
 
+const (
+	fixtureCore      = "core"
+	fixtureTest1     = "test1"
+	fixtureTestNode1 = "Test node 1"
+)
+
 func TestGetBuiltinNodes(t *testing.T) {
 	allNodes := getBuiltinNodes()
 
@@ -50,9 +56,9 @@ func TestOutputTable(t *testing.T) {
 	// Create test nodes
 	testNodes := []nodes.Metadata{
 		{
-			Type:        "test1",
-			Category:    "core",
-			Description: "Test node 1",
+			Type:        fixtureTest1,
+			Category:    fixtureCore,
+			Description: fixtureTestNode1,
 		},
 		{
 			Type:        "test2",
@@ -85,7 +91,7 @@ func TestOutputTable(t *testing.T) {
 	if !strings.Contains(output, "Data:") {
 		t.Error("Output missing Data category")
 	}
-	if !strings.Contains(output, "test1") {
+	if !strings.Contains(output, fixtureTest1) {
 		t.Error("Output missing test1 node")
 	}
 	if !strings.Contains(output, "test2") {
@@ -100,9 +106,9 @@ func TestOutputJSON(t *testing.T) {
 	// Create test nodes
 	testNodes := []nodes.Metadata{
 		{
-			Type:        "test1",
-			Category:    "core",
-			Description: "Test node 1",
+			Type:        fixtureTest1,
+			Category:    fixtureCore,
+			Description: fixtureTestNode1,
 		},
 	}
 
@@ -133,7 +139,7 @@ func TestOutputJSON(t *testing.T) {
 	if len(result) != 1 {
 		t.Errorf("Expected 1 node, got %d", len(result))
 	}
-	if result[0].Type != "test1" {
+	if result[0].Type != fixtureTest1 {
 		t.Errorf("Expected type test1, got %s", result[0].Type)
 	}
 }
@@ -142,9 +148,9 @@ func TestOutputYAML(t *testing.T) {
 	// Create test nodes
 	testNodes := []nodes.Metadata{
 		{
-			Type:        "test1",
-			Category:    "core",
-			Description: "Test node 1",
+			Type:        fixtureTest1,
+			Category:    fixtureCore,
+			Description: fixtureTestNode1,
 			Since:       "v1.0.0",
 		},
 	}

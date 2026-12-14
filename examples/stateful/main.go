@@ -13,6 +13,11 @@ import (
 )
 
 const (
+	keyAccumulated = "accumulated"
+	keyData        = "data"
+)
+
+const (
 	validateRoute = "validate"
 )
 
@@ -44,14 +49,14 @@ func main() {
 				}
 
 				return map[string]interface{}{
-					"data":         data,
+					keyData:        data,
 					"processCount": processCount,
 				}, nil
 			},
 			Exec: func(ctx context.Context, prepData any) (any, error) {
 				// Process the data
 				data := prepData.(map[string]interface{})
-				text := data["data"].(string)
+				text := data[keyData].(string)
 				count := data["processCount"].(int)
 
 				// Transform data (uppercase and add count)
@@ -106,15 +111,15 @@ func main() {
 				results := accumulated.([]string)
 
 				return map[string]interface{}{
-					"newItem":     input,
-					"accumulated": results,
+					"newItem":      input,
+					keyAccumulated: results,
 				}, nil
 			},
 			Exec: func(ctx context.Context, prepData any) (any, error) {
 				// Add new item to accumulation
 				data := prepData.(map[string]interface{})
 				newItem := data["newItem"].(string)
-				accumulated := data["accumulated"].([]string)
+				accumulated := data[keyAccumulated].([]string)
 
 				// Append new item
 				accumulated = append(accumulated, newItem)
@@ -123,15 +128,15 @@ func main() {
 				summary := strings.Join(accumulated, ", ")
 
 				return map[string]interface{}{
-					"summary":     summary,
-					"accumulated": accumulated,
-					"count":       len(accumulated),
+					"summary":      summary,
+					keyAccumulated: accumulated,
+					"count":        len(accumulated),
 				}, nil
 			},
 			Post: func(ctx context.Context, store pocket.StoreWriter, input, prepData, result any) (any, string, error) {
 				// Save accumulated state
 				r := result.(map[string]interface{})
-				if err := store.Set(ctx, "accumulator:data", r["accumulated"]); err != nil {
+				if err := store.Set(ctx, "accumulator:data", r[keyAccumulated]); err != nil {
 					return nil, "", fmt.Errorf("failed to save accumulated data: %w", err)
 				}
 				if err := store.Set(ctx, "accumulator:count", r["count"]); err != nil {
@@ -162,18 +167,18 @@ func main() {
 				}
 
 				return map[string]interface{}{
-					"data":      input,
+					keyData:     input,
 					"maxLength": maxLength,
 				}, nil
 			},
 			Exec: func(ctx context.Context, prepData any) (any, error) {
 				// Validate accumulated data
 				data := prepData.(map[string]interface{})
-				summary := data["data"].(string)
+				summary := data[keyData].(string)
 				maxLen := data["maxLength"].(int)
 
 				validation := map[string]interface{}{
-					"data":        summary,
+					keyData:       summary,
 					"length":      len(summary),
 					"isValid":     len(summary) <= maxLen,
 					"hasMultiple": strings.Contains(summary, ","),
@@ -214,7 +219,7 @@ func main() {
 					return nil, "", fmt.Errorf("failed to update validator stats: %w", err)
 				}
 
-				return v["data"], "report", nil
+				return v[keyData], "report", nil
 			},
 		},
 	)
@@ -265,7 +270,7 @@ func main() {
 				return map[string]interface{}{
 					"finalData":      input,
 					"processCount":   processCount,
-					"accumulated":    accumulatorData,
+					keyAccumulated:   accumulatorData,
 					"validatorStats": validatorStats,
 				}, nil
 			},

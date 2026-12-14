@@ -167,6 +167,16 @@ func listPlugins(_ bool) error {
 	return nil
 }
 
+func pluginFileName(name string) (string, error) {
+	if name == "" || name == "." || name == ".." || strings.ContainsAny(name, `/\:`) || !filepath.IsLocal(name) {
+		return "", fmt.Errorf("invalid plugin name: %q", name)
+	}
+	if !strings.HasSuffix(name, wasmExtension) {
+		name += wasmExtension
+	}
+	return name, nil
+}
+
 // installPlugin installs a WebAssembly plugin.
 func installPlugin(pluginPath, customName string, _ bool) error {
 	// Expand path
@@ -196,16 +206,11 @@ func installPlugin(pluginPath, customName string, _ bool) error {
 	if targetName == "" {
 		targetName = filepath.Base(expandedPath)
 	}
-	if !strings.HasSuffix(targetName, wasmExtension) {
-		targetName += wasmExtension
+	targetName, err = pluginFileName(targetName)
+	if err != nil {
+		return err
 	}
-
 	targetPath := filepath.Join(pluginsDir, targetName)
-
-	// Check if already exists
-	if _, err := os.Stat(targetPath); err == nil {
-		return fmt.Errorf("plugin already exists: %s", targetName)
-	}
 
 	// Read source file
 	data, err := os.ReadFile(expandedPath) //nolint:gosec // User-provided plugin file
@@ -214,7 +219,19 @@ func installPlugin(pluginPath, customName string, _ bool) error {
 	}
 
 	// Write to target
-	if err := os.WriteFile(targetPath, data, 0o600); err != nil {
+	file, err := os.OpenFile(filepath.Clean(targetPath), os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o600)
+	if os.IsExist(err) {
+		return fmt.Errorf("plugin already exists: %s", targetName)
+	}
+	if err != nil {
+		return fmt.Errorf("failed to install plugin: %w", err)
+	}
+	_, err = file.Write(data)
+	if closeErr := file.Close(); err == nil {
+		err = closeErr
+	}
+	if err != nil {
+		_ = os.Remove(targetPath)
 		return fmt.Errorf("failed to install plugin: %w", err)
 	}
 
@@ -229,9 +246,9 @@ func showPluginInfo(pluginName string, _ bool) error {
 		return fmt.Errorf("failed to get plugins directory: %w", err)
 	}
 
-	// Add .wasm extension if not present
-	if !strings.HasSuffix(pluginName, wasmExtension) {
-		pluginName += wasmExtension
+	pluginName, err = pluginFileName(pluginName)
+	if err != nil {
+		return err
 	}
 
 	pluginPath := filepath.Join(pluginsDir, pluginName)
@@ -263,9 +280,9 @@ func removePlugin(pluginName string, force, _ bool) error {
 		return fmt.Errorf("failed to get plugins directory: %w", err)
 	}
 
-	// Add .wasm extension if not present
-	if !strings.HasSuffix(pluginName, wasmExtension) {
-		pluginName += wasmExtension
+	pluginName, err = pluginFileName(pluginName)
+	if err != nil {
+		return err
 	}
 
 	pluginPath := filepath.Join(pluginsDir, pluginName)

@@ -24,7 +24,7 @@ type hookTracker struct {
 
 // createNodeWithHooks creates a node with hooks and returns the tracker.
 func createNodeWithHooks(t *testing.T, execFunc pocket.ExecFunc, tracker *hookTracker) pocket.Node {
-	return pocket.NewNode[any, any]("test",
+	return pocket.NewNode[any, any](testValue,
 		pocket.Steps{
 			Exec: execFunc,
 		},
@@ -80,7 +80,7 @@ func TestCleanupHooks(t *testing.T) {
 		completeCalled := false
 		expectedErr := errors.New("test error")
 
-		node := pocket.NewNode[any, any]("test",
+		node := pocket.NewNode[any, any](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					return nil, expectedErr
@@ -125,7 +125,7 @@ func TestCleanupHooks(t *testing.T) {
 
 		completeCalled := false
 
-		node := pocket.NewNode[any, any]("test",
+		node := pocket.NewNode[any, any](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					// This would normally panic, but we'll return an error instead
@@ -150,12 +150,12 @@ func TestCleanupHooks(t *testing.T) {
 		store := pocket.NewStore()
 		ctx := context.Background()
 
-		node := pocket.NewNode[any, any]("test",
+		node := pocket.NewNode[any, any](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					return map[string]interface{}{
 						"exec_data": "important_value",
-						"result":    "result",
+						testResult:  testResult,
 					}, nil
 				},
 				Post: func(ctx context.Context, store pocket.StoreWriter, input, prepData, execResult any) (any, string, error) {
@@ -164,7 +164,7 @@ func TestCleanupHooks(t *testing.T) {
 					if err := store.Set(ctx, "exec_data", data["exec_data"]); err != nil {
 						return nil, "", fmt.Errorf("failed to store exec_data: %w", err)
 					}
-					return data["result"], doneRoute, nil
+					return data[testResult], doneRoute, nil
 				},
 			},
 			pocket.WithOnSuccess(func(ctx context.Context, store pocket.StoreWriter, output any) {
@@ -199,7 +199,7 @@ func TestCleanupHooks(t *testing.T) {
 
 		var executionOrder []string
 
-		node := pocket.NewNode[any, any]("test",
+		node := pocket.NewNode[any, any](testValue,
 			pocket.Steps{
 				Exec: func(ctx context.Context, input any) (any, error) {
 					executionOrder = append(executionOrder, "exec")
